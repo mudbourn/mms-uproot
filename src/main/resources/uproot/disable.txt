@@ -194,3 +194,11 @@ noop com/elemental_wizards/fabric/FabricMod registerWizardTrades * | wizard vill
 # first; when Kielson's wins, Ranged Weapon API's injection fails as critical and the client does not start. Only this one handler is dropped, so the
 # bow-pull zoom follows Ranged Weapon API's pull time and the rest of the class stays.
 drop com/kielson/mixin/client/AbstractClientPlayerMixin Kielson$getFovMultiplierForPullTime (F)F | Ranged Weapon API modifies the same pull-time constant and its injection is critical; this one yields so that it applies
+# Its global luck copies the player's Luck into every loot roll a player is part of (blocks broken, mobs killed) and turns it into extra pool rolls and
+# skewed chances: at Luck 4 every pool rolls five times, so a potato harvest gave about 19 potatoes and mob kills multiplied the same way. Vanilla only
+# spends Luck on chests and fishing, so its luck handlers go; mms-jobs' LuckyDrops gives block and mob drops a capped boost instead.
+drop com/kielson/mixin/luck/LootParamsBuilderMixin Kielson$captureLuckFromParam * | sets the player's Luck on every loot context, including block drops and mob kills
+drop com/kielson/mixin/luck/LootParamsBuilderMixin Kielson$captureLuckFromOptionalParam * | the same for optional loot parameters
+drop com/kielson/mixin/luck/LootPoolMixin Kielson$applyGlobalLuckToRolls * | adds floor(Luck) extra rolls to every loot pool; mms-jobs LuckyDrops scales block and mob rolls instead, capped at 2.2x
+drop com/kielson/mixin/luck/LootItemRandomChanceConditionMixin Kielson$skewRandomRoll * | adds half the Luck to every random-chance roll, so rare drops come far more often
+drop com/kielson/mixin/luck/LootPoolSingletonContainerMixin Kielson$boostQuality * | raises the quality of every loot entry, so Luck reshapes chest and fishing picks beyond vanilla
