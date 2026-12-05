@@ -92,7 +92,8 @@ public final class UprootBoot implements LanguageAdapter {
 		// On a dedicated server the class path holds only the bundler; the real game jar is the origin of the built-in minecraft mod.
 		List<Path> gamePaths = new ArrayList<>(launcher.getClassPath());
 		FabricLoader.getInstance().getModContainer("minecraft").ifPresent(mc -> mc.getOrigin().getPaths().forEach(gamePaths::add));
-		GameClasses game = new GameClasses(launcher.getTargetClassLoader(), gamePaths);
+		String uprootVersion = FabricLoader.getInstance().getModContainer("mms_uproot").map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse(null);
+		GameClasses game = new GameClasses(launcher.getTargetClassLoader(), gamePaths, dir.resolve("cache").resolve("game-classes.bin.gz"), uprootVersion);
 		Renames renames = targets.isEmpty() ? null : Renames.load();
 		Renames renames26 = modern.isEmpty() ? null : Renames.load("/uproot/renames-26x.txt");
 		report.note("Minecraft classes indexed: " + game.size());
@@ -161,6 +162,7 @@ public final class UprootBoot implements LanguageAdapter {
 		for (ModSource src : sources) {
 			LOGGER.info("{}: {} classes indexed, {} mixin issues found before launch", src.id, src.classes.size(), src.report.mixinIssues.size());
 		}
+		game.saveCache();
 		if (Boolean.getBoolean("uproot.auditAll")) {
 			Thread audit = new Thread(() -> {
 				for (ModSource src : sources) src.auditAll();
