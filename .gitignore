@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 .gradle/
 build/
-run/
+/run
 run-server/
 run-client/
 logs/
