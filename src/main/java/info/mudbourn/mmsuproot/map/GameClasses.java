@@ -129,7 +129,8 @@ public final class GameClasses {
 			ZipFile zip = null;
 			try {
 				zip = new ZipFile(p.toFile());
-				if (zip.getEntry("net/minecraft/world/level/Level.class") == null) {
+				// a dev launch splits the game into a common jar and a client-only jar, and both hold Minecraft classes
+				if (zip.getEntry("net/minecraft/world/level/Level.class") == null && zip.getEntry("net/minecraft/client/Minecraft.class") == null) {
 					zip.close();
 					continue;
 				}
