@@ -45,8 +45,6 @@ callinst net/minecraft/util/Util$OS openUri (Ljava/net/URI;)V info/mudbourn/mmsu
 
 # The locator bar is a contextual bar like the others; same constructor and render methods
 class net/minecraft/client/gui/contextualbar/LocatorBarRenderer net/minecraft/client/gui/contextualbar/LocatorBar
-# The HUD (hotbar, contextual bars, the overlay pass) moved from Gui to Hud
-mixintarget dev/liqw/locatorborder/mixin/GuiMixin net/minecraft/client/gui/Gui net/minecraft/client/gui/Hud
 
 # Camera.extractRenderState takes the DeltaTracker where it took a float partial tick; Perspective API's handler never reads the float
 handler io/github/leawind/perspectiveapi/internal/bridge/mixin/projection/CameraMixin perspective_api$modifyExtractedProjection (Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/DeltaTracker;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V 0,null
@@ -60,7 +58,7 @@ callmove org/lwjgl/glfw/GLFW glfwGetTime ()D com/mojang/blaze3d/Blaze3D getTime
 # JOML: 26.2 shipped a JOML with Quaternionf.dot(Quaternionf); 26.3's JOML 1.10.9 has only dot(Quaternionfc). Perspective API calls it.
 calldesc org/joml/Quaternionf dot (Lorg/joml/Quaternionf;)F (Lorg/joml/Quaternionfc;)F
 
-# 26.3 moved the waypoint styles to the HUD, and team colours became an optional TeamColor. Locator Border uses both.
+# 26.3 moved the waypoint styles to the HUD, and team colours became an optional TeamColor.
 callinst net/minecraft/client/Minecraft getWaypointStyles ()Lnet/minecraft/client/resources/WaypointStyleManager; info/mudbourn/mmsuproot/shim/client/LegacyClient.waypointStyles
 callinst net/minecraft/world/scores/PlayerTeam getColor ()Lnet/minecraft/ChatFormatting; info/mudbourn/mmsuproot/shim/compat/LegacyWorld.teamColor
 callinst net/minecraft/ChatFormatting getColor ()Ljava/lang/Integer; info/mudbourn/mmsuproot/shim/compat/LegacyWorld.getColor
@@ -403,7 +401,7 @@ callinst net/minecraft/world/item/component/ChargedProjectiles getItems ()Ljava/
 callmove net/minecraft/world/item/component/ChargedProjectiles of (Ljava/util/List;)Lnet/minecraft/world/item/component/ChargedProjectiles; info/mudbourn/mmsuproot/shim/compat/LegacyStacks chargedProjectilesOf
 bridge net/minecraft/world/entity/Entity interact (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult; (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/InteractionResult;
 fieldmove net/minecraft/world/level/block/Blocks COPPER_BLOCK info/mudbourn/mmsuproot/shim/block/LegacyBlocks COPPER_BLOCK
-# Hooks of the mods themselves (Mob AI Tweaks, Thermoo, Frostiful, Kielson's API, Scorchful, MCEF, Item Restrictions, Jobs+ and Jobs+ Tools, Guard Villagers); each
+# Hooks of the mods themselves (Mob AI Tweaks, Thermoo, Frostiful, Kielson's API, Scorchful, MCEF, Item Restrictions, Jobs+, Guard Villagers); each
 # handler takes the parameters its 26.2 build passes, which are the 1.21.11 ones
 optional com/notunanancyowen/mait/mixin/SlimeEntityMixin copyOffhandItemIGuess
 mixintarget com/github/thedeathlycow/thermoo/mixin/client/GuiPlayerTemperatureMixin net/minecraft/client/gui/Gui net/minecraft/client/gui/Hud
@@ -413,8 +411,6 @@ method net/minecraft/client/player/FirstPersonHandsAndItems selectionUsingItemWh
 handler com/github/thedeathlycow/scorchful/mixin/ItemStackMixin modifyDefaultStack (Lnet/minecraft/core/Holder;ILnet/minecraft/core/component/PatchedDataComponentMap;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V null,1,2
 handler com/cinemamod/mcef/mixins/MixinGameRenderer head_render_MCEF (Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V null,false
 handler com/daqem/itemrestrictions/mixin/block/MixinBrewingStandBlockEntity doBrew (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BrewingStandBlockEntity;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V 0,1,2,3
-handler com/daqem/jobsplustools/mixin/MixinArmorStand jobsplustools$interactAt (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;Lnet/minecraft/world/item/ItemStack;)V 0,2,1
-handler com/daqem/jobsplustools/mixin/MixinSmithingTransformRecipe jobsplustools$assemble (Lnet/minecraft/world/item/crafting/SmithingRecipeInput;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V 0,null
 handler com/daqem/jobsplus/mixin/PrimaryLevelDataMixin constructorInit (Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lcom/mojang/serialization/Lifecycle;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V -
 handler com/daqem/jobsplus/mixin/PrimaryLevelDataMixin parse (Lcom/mojang/serialization/Dynamic;Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lcom/mojang/serialization/Lifecycle;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V 0,1,2,null,3
 handler com/daqem/jobsplus/mixin/PrimaryLevelDataMixin setTagData (Lnet/minecraft/nbt/CompoundTag;Ljava/util/UUID;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V null,0,null
@@ -424,7 +420,7 @@ mixinmethod com/cinemamod/mcef/mixins/MixinGameRenderer head_render_MCEF render(
 mixinmethod com/cinemamod/mcef/mixins/MixinMinecraft head_setScreen_MCEF setScreen(Lnet/minecraft/client/gui/screens/Screen;)V
 # --- end rules mirrored from renames.txt ---
 
-# --- gaps of the 26.1 and 26.2 builds of Arc, Basic Weapons, Frostiful, Guard Villagers, Immersive Storms, Item Restrictions, Jobs+ Tools, Kielson's API, Knot,
+# --- gaps of the 26.1 and 26.2 builds of Arc, Basic Weapons, Frostiful, Guard Villagers, Immersive Storms, Item Restrictions, Kielson's API, Knot,
 # --- MCEF, Mob AI Tweaks, Prometheus, Scorchful and Thermoo ---
 # Fabric API 26.2 called the fuel events FuelValueEvents; same shape as 1.21.11's FuelRegistryEvents (shim.compat.FuelRegistryEvents fires them)
 class net/fabricmc/fabric/api/registry/FuelValueEvents info/mudbourn/mmsuproot/shim/compat/FuelRegistryEvents

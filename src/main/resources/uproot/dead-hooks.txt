@@ -39,25 +39,11 @@ com/terraformersmc/terraform/boat/impl/mixin/MixinSchemas * | harmless for a new
 com/terraformersmc/terraform/leaves/impl/mixin/MixinSchemas * | harmless for a new world: Terraform's data fixer for the extended leaf distance of old saves is not added (DataFixers was rebuilt in 26.3); leaves of a save from before 26.3 keep their old distance state
 com/terraformersmc/terraform/wood/impl/mixin/MixinAxeItem terraform$getStrippedState | covered: this hook was never going to land (it targets the static helper AxeItem.getStripped on Uproot's AxeItem stand-in, which has no such method, so the probe always lists it); the stripped state comes from Uproot's StrippableBlockRegistry.register, which answers with a CopyPropertiesProvider (shim.item.LegacyTools.registerStripping) and copies every property of the old state the way the hook did
 
-# --- MMS Worldgen's hooks into the 1.21.11 terrain pipeline (found booting the full pack on a dedicated server) ---
-# 26.3 fuses the noise fill, the carvers and the surface rules into ChunkGenerator.buildTerrain (one step, driven by material rules): NoiseBasedChunkGenerator
-# has no fillFromNoise or public buildSurface, and ChunkStatusTasks has no generateNoise, generateSurface or generateCarvers. The hooks belong to the
-# mod's native (Rust) noise fill, its shadow checks and its parity tracing; every one of them is guarded by the mod's own mode switch and native library,
-# and the game's own generation runs when it is off. Nothing can be bridged faithfully: the native fill reproduces the 1.21.11 density functions, which 26.3 rebuilt.
-info/mudbourn/mmsworldgen/mixin/RustFillMixin mmswg$fill | real break: the native noise fill cannot take over a chunk; 26.3 generates it (and the terrain differs from 1.21.11's wherever 26.3 changed the density functions)
-info/mudbourn/mmsworldgen/mixin/RustFillTimingMixin mmswg$time | harmless: only times the noise fill
-info/mudbourn/mmsworldgen/mixin/RustSurfaceMixin * | real break: the native surface pass and its comparison have no buildSurface to hook; 26.3 builds the surface inside buildTerrain
-info/mudbourn/mmsworldgen/mixin/RustChunkStatusTasksMixin mmswg$shadow | harmless: shadow check of the native noise fill, which does not run
-info/mudbourn/mmsworldgen/mixin/ParityChunkStatusTasksMixin mmswg$noise | real break: the parity stage hooks after the noise step, which is no longer a step of its own
-info/mudbourn/mmsworldgen/mixin/ParityChunkStatusTasksMixin mmswg$carvers | real break: the parity stage hooks after the carver step, which is no longer a step of its own
-info/mudbourn/mmsworldgen/mixin/MemNoiseChunkReleaseMixin mmswg$releaseNoiseChunk | harmless: releases a noise chunk that the native fill kept, which ChunkAccess no longer has a field for (the accessor mixin is dropped too)
-info/mudbourn/mmsworldgen/mixin/RustBiomesMixin * | real break: the native biome fill, its shadow check and its timer hook NoiseBasedChunkGenerator.createBiomes, which 26.3 inherits from ChunkGenerator, and its fallback calls doCreateBiomes, which is gone; the game's own biome fill runs
-
 # --- Arc, Item Restrictions, Jobs+ ---
 com/daqem/arc/fabric/mixin/PlayerMixin drop | covered: 26.3 has one player drop, LivingEntity.drop(stack, includeThrowerName, Prediction), which ServerPlayer overrides and Arc's ServerPlayerMixin.dropItem hooks (renames.txt), so every server player's drop reaches Arc's event once; 1.21.11's two-argument Player.drop ran both hooks and fired the event twice for the same drop
 
 com/daqem/knot/fabric/events/mixin/MixinMixin drop | covered: 26.3 has one player drop, LivingEntity.drop(stack, includeThrowerName, Prediction), which ServerPlayer overrides and Knot's ServerPlayerMixin.dropItem hooks (renames-26x.txt), so every server player's drop reaches Knot's event once, as Arc's does
-# --- third-party hooks of the 26.3 test client's dead-hook list, sorted (the 1.21.11 builds of Arc, Third Person, Perspective API, Bura, owo-lib, Scorchful and others) ---
+# --- third-party hooks of the 26.3 test client's dead-hook list, sorted (the 1.21.11 builds of Arc, Third Person, Perspective API, owo-lib, Scorchful and others) ---
 
 # Perspective API (1.21.11 build): orthographic projection. Its world projection, screen projection and culling projection hooks edit a projection Matrix4f that GameRenderer built; 26.3's Camera owns the
 # projection (getViewRotationProjectionMatrix, createProjectionMatrixForCulling, extractRenderState), and GameRenderer has neither getProjectionMatrix nor getProjectionMatrixForCulling. The 26.2 build of the mod hooks Camera's methods, and is the one to run.
@@ -74,10 +60,6 @@ com/github/leawind/thirdperson/mixin/LevelRendererMixin postRenderEntity | real 
 com/github/leawind/thirdperson/mixin/GameRendererMixin preRender | harmless: the copy of the other target (Camera) finds no GameRenderer.update; the injector lands in GameRenderer
 com/github/leawind/thirdperson/mixin/GameRendererMixin cancelBobView | harmless: the copy of the other target (Camera) finds no bobView; the injector lands in GameRenderer
 com/github/leawind/thirdperson/mixin/GameRendererMixin modifyFov | harmless: the copy of the other target (GameRenderer) finds no Camera.calculateFov; the injector lands in Camera
-
-# Bura: the chunk upload throttle works on a queue of upload tasks (SectionRenderDispatcher.uploadAllPendingUploads polled and ran them); 26.3 stages chunk meshes in uber buffers and uploads them
-# in one pass (SectionRenderDispatcher.uploadTerrainBuffersToGpu takes no task and has no queue), so there is nothing to meter
-bura/com/mixin/client/ChunkUploadThrottleMixin bura$limitUploads | harmless: the queue of upload tasks it throttles no longer exists (uploadTerrainBuffersToGpu uploads the staged uber buffers in one pass); chunk uploads run as 26.3 does them
 
 # owo-lib (1.21.11 build): the creative screen's custom tab sprite and icon. Both sit in the tab button, which is extractTabButton(GuiGraphicsExtractor, int, int, CreativeModeTab) in 26.3 (the old
 # one took the tab alone); the sprite wrapper takes the tab as an extra argument of the old method, and the icon hook captures locals of the old method, neither of which a rule can fit to the new one
@@ -104,6 +86,5 @@ com/thedeathlycow/immersive/storms/client/mixin/client/WeatherEffectRendererMixi
 com/thedeathlycow/immersive/storms/client/mixin/client/WeatherEffectRendererMixin checkBlackRainBiome | covered by mms-compat BlackRainWeatherRendererMixin: 26.3 reads precipitation from ClientLevel.getPrecipitationAt(BlockPos), not WeatherEffectRenderer.getPrecipitationAt(Level, BlockPos)
 com/thedeathlycow/immersive/storms/client/mixin/client/WeatherEffectRendererMixin extractBlackRainInstance | covered by mms-compat BlackRainWeatherRendererMixin: 26.3's createRainColumnInstance takes a long ticks argument, which the beta's boxed Operation.call cannot pass
 
-# --- performance mods built for 1.21.11 ---
-bura/com/mixin/client/ChunkUploadThrottleMixin bura$limitUploads | real break, accepted: Bura's cap on how many chunk mesh uploads run per frame is lost, so chunk meshes upload as 26.3 pleases (a few extra milliseconds on a frame that loads many chunks, nothing else); SectionRenderDispatcher has no uploadAllPendingUploads and no queue of upload Runnables to poll (the mixin shadows one) any more, meshes go into shared uber buffers through a staging buffer in uploadTerrainBuffersToGpu, which has no per-task budget to meter
+# --- Knot ---
 com/daqem/knot/events/mixin/common/block/FarmBlockMixin knot$onFarmlandTrample | real break: Knot's farmland-trample event does not fire. 26.3 replaced the static FarmlandBlock.turnToDirt with the instance method turnToBaseBlock (same four parameters); retargeting the wrap needs the receiver as a new first handler parameter and the handler's Operation.call to pass it, which no rule rewrites

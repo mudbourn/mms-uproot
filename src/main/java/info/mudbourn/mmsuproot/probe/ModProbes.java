@@ -5,14 +5,9 @@ import java.util.List;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.contextualbar.LocatorBar;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-/** Leawind's Third Person (with Perspective API), Locator Border and Absolut Revive. */
+/** Leawind's Third Person (with Perspective API). */
 final class ModProbes {
 	private static final String LEAWIND_PERSPECTIVE = "leawind_third_person.third_person";
 
@@ -21,10 +16,7 @@ final class ModProbes {
 	static List<Probe> all() {
 		return List.of(
 			Probe.steps("leawind.third-person-camera-offset", 400, ModProbes::thirdPerson),
-			Probe.steps("locator-border.waypoint-mob-hud-frames", 400, ModProbes::locator),
-			Probe.once("absolutrevive.downed-state", ModProbes::revive),
-			Probe.eyes("leawind.camera-look", "press F5 in game: the camera sits close behind the shoulder, collides with walls and does not jitter while walking"),
-			Probe.eyes("locator-border.icons", "walk away from a named mob that transmits a waypoint and confirm its icon rides the screen border with the right colour and no overlap with the hotbar"));
+			Probe.eyes("leawind.camera-look", "press F5 in game: the camera sits close behind the shoulder, collides with walls and does not jitter while walking"));
 	}
 
 	private static String thirdPerson(Probe.Ctx c, int tick) throws Exception {
@@ -66,90 +58,5 @@ final class ModProbes {
 		} finally {
 			mc.options.setCameraType((CameraType) c.state.get("before"));
 		}
-	}
-
-	private static void hud(Minecraft mc, int frames) {
-		GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(mc, new GuiRenderState(), 0, 0);
-		for (int i = 0; i < frames; i++) {
-			mc.gui.hud.extractRenderState(graphics, mc.getDeltaTracker());
-			new LocatorBar(mc).extractRenderState(graphics, mc.getDeltaTracker());
-		}
-	}
-
-	/**
-	 * A mob with {@code waypoint_transmit_range} sends its waypoint to the player; Locator Border then draws it itself. This path once
-	 * crashed in {@code getWaypointStyles} and {@code PlayerTeam.getColor}.
-	 */
-	private static String locator(Probe.Ctx c, int tick) {
-		Minecraft mc = c.mc;
-		if (tick == 1) {
-			c.onServer(() -> {
-				ServerPlayer player = c.server().getPlayerList().getPlayers().get(0);
-				String name = player.getName().getString();
-				c.server().getCommands().performPrefixedCommand(c.server().createCommandSourceStack().withSuppressedOutput(),
-					"execute at " + name + " run summon minecraft:zombie ~4 ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:[\"uprootprobe\"],attributes:[{id:\"minecraft:waypoint_transmit_range\",base:200.0d}]}");
-				return null;
-			});
-			return null;
-		}
-		try {
-			if (!mc.player.connection.getWaypointManager().hasWaypoints()) {
-				if (tick < 300) return null;
-				throw new Probe.Fail("no waypoint reached the client within 300 ticks of summoning a transmitting mob");
-			}
-			// the mod's mixin code must be merged into the classes rendered below, or the frames would prove nothing
-			if (java.util.Arrays.stream(net.minecraft.client.gui.Hud.class.getDeclaredMethods()).noneMatch(m -> m.getName().contains("renderLocatorBorder"))) throw new Probe.Fail("Locator Border's renderLocatorBorder is not merged into Hud");
-			if (java.util.Arrays.stream(LocatorBar.class.getDeclaredMethods()).noneMatch(m -> m.getName().contains("onRender"))) throw new Probe.Fail("Locator Border's onRender is not merged into LocatorBar");
-			hud(mc, 30);
-			boolean[] seen = {false};
-			mc.player.connection.getWaypointManager().forEachWaypoint(mc.player, w -> seen[0] = true);
-			return "waypoint tracked on the client" + (seen[0] ? " and visible to forEachWaypoint" : " (not yet in range of forEachWaypoint)") + "; 30 HUD frames + 30 LocatorBar frames extracted without an exception";
-		} finally {
-			if (tick >= 300 || mc.player.connection.getWaypointManager().hasWaypoints()) {
-				c.onServer(() -> {
-					c.server().getCommands().performPrefixedCommand(c.server().createCommandSourceStack().withSuppressedOutput(), "kill @e[tag=uprootprobe]");
-					return null;
-				});
-			}
-		}
-	}
-
-	/** Absolut Revive's public damage model: put the player into the unconscious (downed) state, then revive. */
-	private static String revive(Probe.Ctx c) {
-		return c.onServer(() -> {
-			ServerPlayer player = c.server().getPlayerList().getPlayers().get(0);
-			Object model = null;
-			try {
-				Class<?> utils = Class.forName("goetic.mods.absolutrevive.common.util.CommonUtils", true, ModProbes.class.getClassLoader());
-				model = utils.getMethod("getDamageModel", Player.class).invoke(null, player);
-				Class<?> type = model.getClass();
-				Method isUnconscious = type.getMethod("isUnconscious");
-				Method ticks = type.getMethod("getUnconsciousTicks");
-				if ((boolean) isUnconscious.invoke(model)) throw new Probe.Fail("the player is already unconscious before the probe");
-				type.getMethod("setUnconsciousState", int.class, boolean.class, boolean.class, String.class).invoke(model, 600, true, false, "uproot_probe");
-				if (!(boolean) isUnconscious.invoke(model)) throw new Probe.Fail("setUnconsciousState(600) did not make the player unconscious");
-				int downedTicks = (int) ticks.invoke(model);
-				if (downedTicks <= 0 || downedTicks > 600) throw new Probe.Fail("unconscious ticks " + downedTicks + ", want 1..600");
-				if (!(boolean) type.getMethod("canBeRescued").invoke(model)) throw new Probe.Fail("an unconscious player cannot be rescued");
-				// the mod's own rescue; its revivePlayer(Player) is an empty method in 1.2.2
-				float health = player.getHealth();
-				int food = player.getFoodData().getFoodLevel();
-				boolean rescued = (boolean) type.getMethod("rescueFromCriticalState", Player.class).invoke(model, player);
-				player.setHealth(health);
-				player.getFoodData().setFoodLevel(food);
-				if (!rescued || (boolean) isUnconscious.invoke(model)) throw new Probe.Fail("rescueFromCriticalState returned " + rescued + " and the player is " + ((boolean) isUnconscious.invoke(model) ? "still" : "no longer") + " unconscious");
-				return "downed state set (" + downedTicks + " ticks left, canBeRescued), cleared by rescueFromCriticalState";
-			} catch (java.lang.reflect.InvocationTargetException e) {
-				throw new Probe.Fail("Absolut Revive threw: " + e.getCause());
-			} finally {
-				if (model != null) {
-					try {
-						model.getClass().getMethod("clearUnconsciousState").invoke(model);
-					} catch (ReflectiveOperationException e) {
-						// best effort
-					}
-				}
-			}
-		});
 	}
 }

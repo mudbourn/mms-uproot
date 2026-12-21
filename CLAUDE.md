@@ -9,7 +9,7 @@ redistributes them, and nothing from a target mod lives in this repo beyond
 names.
 
 Oh The Biomes We've Gone and CorgiLib were the first target. Nether Descent,
-Bura, Mob AI Tweaks and Furnish must also stay supported.
+Mob AI Tweaks and Furnish must also stay supported.
 
 ## Build and run
 

@@ -134,7 +134,7 @@
 #                                  into lives in NEWTARGET now (a class that took over part of the old one). Both are 26.3 names. Its
 #                                  shadows and handlers are then read against NEWTARGET; pair it with method and handler rules where the
 #                                  members changed too.
-#                                  e.g. mixintarget dev/liqw/locatorborder/mixin/GuiMixin net/minecraft/client/gui/Gui net/minecraft/client/gui/Hud
+#                                  e.g. mixintarget com/github/thedeathlycow/thermoo/mixin/client/GuiPlayerTemperatureMixin net/minecraft/client/gui/Gui net/minecraft/client/gui/Hud
 # mixinannotation MIXINCLASS OLD NEW
 #                                  as annotation, for the annotation strings of the one mixin class MIXINCLASS only (its own internal name),
 #                                  which a text of the same shape in another mod's mixin must not be changed by. e.g. the name of a target
@@ -681,7 +681,7 @@ fieldget net/minecraft/client/Options hideGui info/mudbourn/mmsuproot/shim/clien
 # The open screen (Minecraft.screen, read) lives on the HUD now; shim.client.LegacyClient answers it
 fieldget net/minecraft/client/Minecraft screen info/mudbourn/mmsuproot/shim/client/LegacyClient.screen
 
-# 26.3 moved the waypoint styles to the HUD, and team colours became an optional TeamColor. Locator Border uses both.
+# 26.3 moved the waypoint styles to the HUD, and team colours became an optional TeamColor.
 callinst net/minecraft/client/Minecraft getWaypointStyles ()Lnet/minecraft/client/resources/WaypointStyleManager; info/mudbourn/mmsuproot/shim/client/LegacyClient.waypointStyles
 callinst net/minecraft/world/scores/PlayerTeam getColor ()Lnet/minecraft/ChatFormatting; info/mudbourn/mmsuproot/shim/compat/LegacyWorld.teamColor
 
@@ -846,7 +846,7 @@ injectat net/minecraft/client/renderer/GameRenderer bobView (Lcom/mojang/blaze3d
 handler com/github/thedeathlycow/frostiful/client/mixin/gui/ShiveringRenderer shakeViewWhenShivering (Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V 0,2,null op=0,c0,1
 annotation renderScreenEffect(ZFLnet/minecraft/client/renderer/SubmitNodeCollector;)V submit(FLnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/CameraRenderState;Z)V
 
-# Waddles, Computerpc, MapSyncer, Bountiful Fish and Trinkets. Text drawing moved to text, centeredText, textWithWordWrap and textWithBackdrop
+# Computerpc, MapSyncer, Bountiful Fish and Trinkets. Text drawing moved to text, centeredText, textWithWordWrap and textWithBackdrop
 method net/minecraft/client/gui/GuiGraphicsExtractor drawString text
 method net/minecraft/client/gui/GuiGraphicsExtractor drawCenteredString centeredText
 method net/minecraft/client/gui/GuiGraphicsExtractor drawWordWrap textWithWordWrap
@@ -1151,7 +1151,7 @@ callmove org/lwjgl/glfw/GLFW glfwSetCursor (JJ)V info/mudbourn/mmsuproot/shim/cl
 callmove org/lwjgl/glfw/GLFW glfwDestroyCursor (J)V info/mudbourn/mmsuproot/shim/client/LegacyCursors destroyCursor
 # --- end owo-lib gaps ---
 
-# --- gaps of the 1.21.11 mods with no 26.3 build (expanded weaponry, jobs+, arc, guard villagers, noisium, bura, locator border and others) ---
+# --- gaps of the 1.21.11 mods with no 26.3 build (expanded weaponry, jobs+, arc, guard villagers and others) ---
 # Item and stack accessors (shim.compat.LegacyStacks)
 method net/minecraft/world/item/ItemStack getItemHolder typeHolder 0
 callinst net/minecraft/world/item/ItemStack getTags ()Ljava/util/stream/Stream; info/mudbourn/mmsuproot/shim/compat/LegacyStacks.getTags
@@ -1208,11 +1208,10 @@ class net/minecraft/client/gui/components/PlayerFaceRenderer net/minecraft/clien
 method net/minecraft/client/gui/components/PlayerFaceExtractor draw extractRenderState
 method net/minecraft/client/gui/screens/inventory/AbstractContainerScreen renderLabels extractLabels 3
 method net/minecraft/client/gui/screens/inventory/InventoryScreen renderEntityInInventoryFollowsMouse extractEntityInInventoryFollowsMouse
-# The locator bar is a contextual bar like the others, and the HUD took over from Gui (Locator Border)
+# The locator bar is a contextual bar like the others, and the HUD took over from Gui
 class net/minecraft/client/gui/contextualbar/LocatorBarRenderer net/minecraft/client/gui/contextualbar/LocatorBar
 method net/minecraft/client/gui/contextualbar/LocatorBar render extractRenderState 2
 method net/minecraft/client/gui/contextualbar/LocatorBar renderBackground extractBackground 2
-mixintarget dev/liqw/locatorborder/mixin/GuiMixin net/minecraft/client/gui/Gui net/minecraft/client/gui/Hud
 method net/minecraft/client/gui/Hud renderHotbarAndDecorations extractHotbarAndDecorations
 method net/minecraft/client/gui/Hud render extractRenderState 2
 # Fabric API: creative tab output, data generation output, menus and level changes were renamed
@@ -1234,8 +1233,7 @@ ctoradapt net/minecraft/world/item/crafting/SingleItemRecipe (Ljava/lang/String;
 method net/minecraft/client/gui/components/AbstractScrollArea renderScrollbar extractScrollbar 3
 # Brewing: the world's brewing table is asked through the brewing recipes (shim.compat.PotionBrewing)
 callinst net/minecraft/world/level/Level potionBrewing ()Linfo/mudbourn/mmsuproot/shim/compat/PotionBrewing; info/mudbourn/mmsuproot/shim/compat/PotionBrewing.of
-# Bura throttles the chunk section compile queue: the compile task is the section task (the task type the dispatcher takes), the dispatcher's
-# schedule is private, and a section's rebuild is compileAsync now. The task it passes on is the same object, so the old type name serves.
+# Chunk section compiling: the compile task is the section task (the task type the dispatcher takes), and a section's rebuild is compileAsync now
 class net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$CompileTask net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection$SectionTask
 method net/minecraft/client/renderer/chunk/SectionRenderDispatcher$RenderSection rebuildSectionAsync compileAsync
 # Charged crossbow projectiles (Kielson's API): 26.3's ChargedProjectiles keeps item templates, not stacks. getItems() was a copying view of the
@@ -1273,7 +1271,7 @@ callinst net/minecraft/client/color/block/BlockColors getColor (Lnet/minecraft/w
 # --- end gaps of the 1.21.11 mods ---
 
 # Interaction calls gained the exact hit location (1.21.11 Player.interactOn(Entity, hand) and Entity.interact(Player, hand) became three-argument
-# methods). Leashable Players injects into both; the handlers keep the old arguments and the rule adds the Vec3 (remap.MixinParams).
+# methods). Handlers injected into either keep the old arguments and the rule adds the Vec3 (remap.MixinParams).
 bridge net/minecraft/world/entity/player/Player interactOn (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult; (Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/InteractionResult;
 bridge net/minecraft/world/entity/Entity interact (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult; (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/InteractionResult;
 
@@ -1331,7 +1329,7 @@ field eu/pb4/placeholders/api/Placeholders DEFAULT_PLACEHOLDER_PARSER COMMON_PLA
 interface eu/pb4/placeholders/api/PlaceholderContext
 calldesc eu/pb4/placeholders/api/PlaceholderContext player ()Lnet/minecraft/server/level/ServerPlayer; ()Lnet/minecraft/world/entity/player/Player;
 
-# --- Arc, Item Restrictions, Jobs+ and Jobs+ Tools: hooks whose 1.21.11 targets changed shape ---
+# --- Arc, Item Restrictions and Jobs+: hooks whose 1.21.11 targets changed shape ---
 # A player's drop is LivingEntity.drop(stack, includeThrowerName, Prediction) alone now (the throw-randomly flag is gone, always false), and ServerPlayer
 # overrides it. Arc's drop hook on ServerPlayer keeps its stack and thrower flag; the throw-randomly flag it never reads is passed as false.
 handler com/daqem/arc/fabric/mixin/ServerPlayerMixin dropItem (Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V 0,false,1
@@ -1343,9 +1341,6 @@ handler com/daqem/arc/mixin/MixinBucketItem arc$onFillBucket (Lnet/minecraft/wor
 # Entity.interactAt and Entity.interact are one method in 26.3, interact(player, hand, hit); the armor stand's logic is the old interactAt. Only the full
 # name and descriptor are replaced, so a mixin that names interactAt bare (another mod's, written for the old shape) is not pointed at the new one
 annotation interactAt(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult; interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/InteractionResult;
-handler com/daqem/jobsplustools/mixin/MixinArmorStand jobsplustools$interactAt (Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;Lnet/minecraft/world/item/ItemStack;)V 0,2,1
-# Smithing recipes assemble from the input alone (no registry lookup); the hook that copies a tool's components onto the upgraded one never read it
-handler com/daqem/jobsplustools/mixin/MixinSmithingTransformRecipe jobsplustools$assemble (Lnet/minecraft/world/item/crafting/SmithingRecipeInput;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V 0,null
 # Jobs+ keeps its leaderboard in the level data: made with it, read by parse, written by setTagData. 26.3's public constructor, parse and
 # setTagData lost the world options, and the registry access and player tag, none of which the hooks read
 handler com/daqem/jobsplus/mixin/PrimaryLevelDataMixin constructorInit (Lnet/minecraft/world/level/LevelSettings;Lnet/minecraft/world/level/storage/PrimaryLevelData$SpecialWorldProperty;Lcom/mojang/serialization/Lifecycle;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V -
@@ -1407,7 +1402,7 @@ method com/daqem/uilib/api/IRenderable renderBase extractRenderStateBase 6
 method com/daqem/uilib/api/widget/skilltree/ISkillTreeItemWidget renderTooltips extractTooltips 3
 method com/daqem/uilib/api/widget/skilltree/ISkillTreeWidget renderTooltips extractTooltips 3
 
-# --- 1.21.11 builds of Guard Villagers, Arc, Roulette Casino, MCEF, Perspective API, Third Person, Bura, Immersive Optimization, Immersive Storms and owo-lib:
+# --- 1.21.11 builds of Guard Villagers, Arc, Roulette Casino, MCEF, Perspective API, Third Person, Immersive Optimization, Immersive Storms and owo-lib:
 # --- hooks whose target moved or changed shape in 26.3 (the dead-hook list of the 26.3 test client, sorted) ---
 
 # Guard Villagers: the villager meet and idle packages lost the profession parameter (getMeetPackage(float), getIdlePackage(float)); the handlers only read the speed
@@ -1452,9 +1447,6 @@ mixinmethod com/github/leawind/thirdperson/mixin/GameRendererMixin preRender Lne
 handler com/github/leawind/thirdperson/mixin/GameRendererMixin preRender (Lnet/minecraft/client/DeltaTracker;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V 0,false
 handler com/github/leawind/thirdperson/mixin/GameRendererMixin cancelBobView (Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V 1,null
 mixinmethod com/github/leawind/thirdperson/mixin/GameRendererMixin modifyFov Lnet/minecraft/client/Camera;calculateFov(F)F
-
-# Bura: the debug screen draws in extractRenderState
-mixinmethod bura/com/mixin/client/BuraDebugOverlayMixin bura$renderLabel extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V
 
 # Immersive Storms: the rain's vertices are filled by WeatherEffectRenderer.prepare, which calls prepareInstances (four setColor calls per column) in one go, so the
 # black rain colour hook and the capture of the render state it reads (which used to bracket render) take prepare and prepareInstances

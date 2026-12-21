@@ -60,8 +60,6 @@ public final class ProbeRunner implements ClientModInitializer {
 		}
 		probes.addAll(KeyProbes.all());
 		probes.addAll(ShaderProbes.all());
-		probes.addAll(EnchantProbes.all());
-		probes.addAll(HwrProbes.all());
 		probes.addAll(OwoProbes.all());
 		probes.addAll(LootProbes.all());
 		probes.addAll(ModProbes.all());

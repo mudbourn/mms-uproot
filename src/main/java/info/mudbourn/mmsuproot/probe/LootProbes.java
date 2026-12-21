@@ -6,18 +6,14 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import info.mudbourn.mmsuproot.shim.compat.LegacyLoot;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -35,7 +31,6 @@ final class LootProbes {
 
 	static List<Probe> all() {
 		return List.of(
-			Probe.once("loot.hwr-potion-in-trial-chamber-supply", LootProbes::hwrPotion),
 			Probe.once("loot.legacy-setComponents-applies", LootProbes::setComponents),
 			Probe.steps("loot.owo-injectItemStack", 600, LootProbes::owoInject));
 	}
@@ -48,28 +43,6 @@ final class LootProbes {
 		LootTable t = c.server().reloadableRegistries().getLootTable(key);
 		if (t == LootTable.EMPTY) throw new Probe.Fail("loot table " + key.identifier() + " is empty or missing");
 		return t;
-	}
-
-	/** hwr appends a one pool with a 12 % chance of its long potion to this table (LootTableEvents.MODIFY, ConstantValue rolls, SetPotionFunction). */
-	private static String hwrPotion(Probe.Ctx c) {
-		return c.onServer(() -> {
-			ServerLevel level = c.server().overworld();
-			LootTable table = table(c, BuiltInLootTables.TRIAL_CHAMBERS_SUPPLY);
-			Holder<?> longPotion = BuiltInRegistries.POTION.get(Identifier.fromNamespaceAndPath("hwr", "long_water_resistance_potion")).orElseThrow(() -> new Probe.Fail("hwr long potion is not registered"));
-			int rolls = 3000;
-			int hits = 0;
-			LootParams params = chest(level);
-			for (long seed = 0; seed < rolls; seed++) {
-				for (ItemStack stack : table.getRandomItems(params, seed)) {
-					PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-					if (stack.is(Items.POTION) && contents != null && contents.potion().isPresent() && contents.potion().get().equals(longPotion)) hits++;
-				}
-			}
-			double rate = hits / (double) rolls;
-			if (hits == 0) throw new Probe.Fail("no hwr long potion in " + rolls + " rolls of " + BuiltInLootTables.TRIAL_CHAMBERS_SUPPLY.identifier() + " (the mod's pool is missing)");
-			if (rate < 0.07 || rate > 0.17) throw new Probe.Fail("hwr long potion rate " + rate + " in " + rolls + " rolls, want about 0.12");
-			return hits + " hwr long potions in " + rolls + " fixed-seed rolls (" + String.format("%.3f", rate) + ", configured 0.12)";
-		});
 	}
 
 	/** The Uproot helper that owo's {@code LootOps.injectItemStack} reaches for a stack with components. */
