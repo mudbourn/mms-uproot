@@ -202,3 +202,15 @@ drop com/kielson/mixin/luck/LootParamsBuilderMixin Kielson$captureLuckFromOption
 drop com/kielson/mixin/luck/LootPoolMixin Kielson$applyGlobalLuckToRolls * | adds floor(Luck) extra rolls to every loot pool; mms-jobs LuckyDrops scales block and mob rolls instead, capped at 2.2x
 drop com/kielson/mixin/luck/LootItemRandomChanceConditionMixin Kielson$skewRandomRoll * | adds half the Luck to every random-chance roll, so rare drops come far more often
 drop com/kielson/mixin/luck/LootPoolSingletonContainerMixin Kielson$boostQuality * | raises the quality of every loot entry, so Luck reshapes chest and fishing picks beyond vanilla
+
+# --- Carpet and Nekoma's Fixed Ideas (both built for 26.3) ---
+# Carpet redirects the removeEntitiesOnShoulder call in Player.hurtServer, and a Nekoma injector in PlayerMixin needs that call as its target. The injector
+# then fails and leaves Player without the interfaces other mods add, so nobody can join. The redirect only serves Carpet's persistentParrots rule.
+drop carpet/mixins/Player_parrotMixin cancelDropShoulderEntities2 * | breaks Nekoma's PlayerMixin and with it every join; only Carpet's persistentParrots rule, off by default, is lost
+# The pack keeps only part of Nekoma's Fixed. mms-restrict cuts its items and spawns, and these rules cut the behaviour that a config cannot reach: its own
+# config screen never saves, so every toggle is always on.
+mixin net/greenjab/nekomasfixed/mixin/ZombieMixin | turns zombies in powder snow into Rimes; Variants and Ventures already turns them into Gelids
+mixin net/greenjab/nekomasfixed/mixin/SkeletonMixin | turns skeletons under water into Drenched, a mob the pack leaves out
+mixin net/greenjab/nekomasfixed/mixin/BlockMixin | magma blocks broken without Silk Touch can turn into lava
+mixin net/greenjab/nekomasfixed/mixin/target_dummy/CarvedPumpkinBlockMixin | builds the target dummy, which the pack leaves out
+noop net/greenjab/nekomasfixed/mixin/PlayerMixin checkForEdibles * | food carried in the Nether rots
