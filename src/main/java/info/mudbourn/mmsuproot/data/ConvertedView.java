@@ -37,12 +37,18 @@ final class ConvertedView {
 	private final PackResources pack;
 	private final Report.Entry report;
 	private final boolean era1211;
+	private final boolean lootOnly;
 	private volatile Built built;
 
-	ConvertedView(PackResources pack, Report.Entry report, boolean era1211) {
+	ConvertedView(
+		PackResources pack,
+		Report.Entry report,
+		boolean era1211,
+		boolean lootOnly) {
 		this.pack = pack;
 		this.report = report;
 		this.era1211 = era1211;
+		this.lootOnly = lootOnly;
 	}
 
 	/** Files by "namespace:path". {@code served} replaces or adds, {@code hidden} is not served, {@code added} did not exist before. */
@@ -111,9 +117,70 @@ final class ConvertedView {
 		Built b = built;
 		if (b != null) return b;
 		synchronized (this) {
-			if (built == null) built = build();
+			if (built == null) built = lootOnly ? buildLoot() : build();
 			return built;
 		}
+	}
+
+	private Built buildLoot() {
+		Map<String, byte[]> served = new LinkedHashMap<>();
+		FeatureJson.Stats stats = what -> report.dataConverted.computeIfAbsent(
+			what,
+			k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
+		for (String ns : pack.getNamespaces(PackType.SERVER_DATA)) {
+			for (String folder : OldLoot.FOLDERS) {
+				pack.listResources(
+					PackType.SERVER_DATA,
+					ns,
+					folder,
+					(id, supplier) -> {
+						if (!id.getPath().endsWith(".json")) return;
+						String key = ns + ":" + id.getPath();
+						try (InputStream in = supplier.get()) {
+							String text = new String(
+								in.readAllBytes(),
+								StandardCharsets.UTF_8);
+							Object root = Json.parse(text);
+							if (!OldLoot.matches(root)) return;
+							String converted = Json.write(convertLoot(
+								folder,
+								root,
+								stats));
+							served.put(
+								key,
+								converted.getBytes(StandardCharsets.UTF_8));
+							report.dataConvertedFiles.incrementAndGet();
+						} catch (IOException | RuntimeException e) {
+							fail(
+								key,
+								e);
+						}
+					});
+			}
+		}
+		return new Built(
+			served,
+			Set.of(),
+			Set.of(),
+			Set.of());
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Object convertLoot(
+		String folder,
+		Object root,
+		FeatureJson.Stats stats) {
+		return switch (folder) {
+			case "item_modifier" -> FeatureJson.itemModifier(
+				root,
+				stats);
+			case "predicate" -> root instanceof List<?> list
+				? FeatureJson.predicateList(list)
+				: FeatureJson.predicate((Map<String, Object>) root);
+			default -> FeatureJson.lootTable(
+				root,
+				stats);
+		};
 	}
 
 	private Built build() {

@@ -26,6 +26,7 @@ import net.minecraft.server.packs.PackResources;
  */
 public final class DataShim {
 	private static final Map<String, Report.Entry> TARGETS = new ConcurrentHashMap<>();
+	private static final Map<String, Report.Entry> LOOT_TARGETS = new ConcurrentHashMap<>();
 	/** The target mods built for 1.21.1: their data goes through {@link Legacy1211Data} first. */
 	private static final Set<String> ERA_1211 = ConcurrentHashMap.newKeySet();
 	/** Weak on both sides: the view's handler holds its pack, so a strong value would keep a closed pack alive across reloads. */
@@ -46,7 +47,7 @@ public final class DataShim {
 
 	/** Whether the pack with this id is one Uproot converts: a pack of a target mod, or a world data pack written for an older data format. */
 	public static boolean converted(String packId) {
-		return TARGETS.containsKey(modOf(packId)) || CONVERTED_WORLD_PACKS.contains(packId);
+		return TARGETS.containsKey(modOf(packId)) || LOOT_TARGETS.containsKey(modOf(packId)) || CONVERTED_WORLD_PACKS.contains(packId);
 	}
 
 	/** Whether a data pack of a world declares a data format older than 26.3's (the lowest of min_format, supported_formats and pack_format). */
@@ -68,6 +69,12 @@ public final class DataShim {
 	/** Called once at boot with the report entry of each mod Uproot rewrites. */
 	public static void target(String modId, Report.Entry report) {
 		TARGETS.put(modId, report);
+	}
+
+	public static void lootTarget(String modId, Report.Entry report) {
+		LOOT_TARGETS.put(
+			modId,
+			report);
 	}
 
 	/** As {@link #target(String, Report.Entry)}; {@code era1211} for a mod built for 1.21.1, whose data starts from the shapes of that release. */
@@ -95,12 +102,17 @@ public final class DataShim {
 			report = worldReport;
 			CONVERTED_WORLD_PACKS.add(pack.packId());
 		}
+		boolean lootOnly = report == null;
+		if (lootOnly) report = LOOT_TARGETS.get(modOf(pack));
 		if (report == null || isWrapped(pack)) return pack;
 		synchronized (WRAPPED) {
 			WeakReference<PackResources> known = WRAPPED.get(pack);
 			PackResources existing = known == null ? null : known.get();
 			if (existing != null) return existing;
-			PackResources view = view(pack, report);
+			PackResources view = view(
+				pack,
+				report,
+				lootOnly);
 			WRAPPED.put(pack, new WeakReference<>(view));
 			return view;
 		}
@@ -111,10 +123,17 @@ public final class DataShim {
 		return Proxy.isProxyClass(pack.getClass()) && Proxy.getInvocationHandler(pack) instanceof ViewHandler;
 	}
 
-	private static PackResources view(PackResources p, Report.Entry report) {
+	private static PackResources view(
+		PackResources p,
+		Report.Entry report,
+		boolean lootOnly) {
 		boolean era1211 = ERA_1211.contains(modOf(p));
-		ConvertedView view = new ConvertedView(p, report, era1211);
-		ConvertedAssets assets = new ConvertedAssets(p, report, era1211);
+		ConvertedView view = new ConvertedView(
+			p,
+			report,
+			era1211,
+			lootOnly);
+		ConvertedAssets assets = lootOnly ? null : new ConvertedAssets(p, report, era1211);
 		return (PackResources) Proxy.newProxyInstance(DataShim.class.getClassLoader(), new Class<?>[] {p instanceof ModPackResources ? ModPackResources.class : PackResources.class}, new ViewHandler(p, view, assets));
 	}
 
@@ -124,8 +143,10 @@ public final class DataShim {
 			try {
 				Object special = view.intercept(method, args);
 				if (special != ConvertedView.PASS) return special;
-				special = assets.intercept(method, args);
-				if (special != ConvertedView.PASS) return special;
+				if (assets != null) {
+					special = assets.intercept(method, args);
+					if (special != ConvertedView.PASS) return special;
+				}
 				return method.invoke(p, args);
 			} catch (InvocationTargetException e) {
 				throw e.getCause();

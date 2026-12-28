@@ -229,7 +229,7 @@ public final class FeatureJson {
 			if (e.getKey().equals("requirements") && v instanceof Map<?, ?> m && m.containsKey("condition")) {
 				stats.count("enchantment conditions");
 				v = condition((Map<String, Object>) m);
-			} else if (e.getKey().equals("requirements") && keyed(v, "condition")) {
+			} else if (e.getKey().equals("requirements") && OldLoot.keyed(v, "condition")) {
 				stats.count("enchantment conditions");
 				v = conditionList((List<?>) v);
 			} else {
@@ -365,10 +365,6 @@ public final class FeatureJson {
 		return all;
 	}
 
-	private static boolean keyed(Object o, String key) {
-		return o instanceof List<?> list && !list.isEmpty() && list.stream().allMatch(x -> x instanceof Map<?, ?> m && m.containsKey(key));
-	}
-
 	/**
 	 * A loot table in 26.3's shape. Wherever a table, pool, entry or function listed {@code conditions}
 	 * it now holds one {@code condition}; {@code functions} became {@code modifier}, each function keyed
@@ -386,17 +382,17 @@ public final class FeatureJson {
 		for (Map.Entry<String, Object> e : cast(m).entrySet()) {
 			String key = e.getKey();
 			Object v = e.getValue();
-			if (key.equals("conditions") && keyed(v, "condition")) {
+			if (key.equals("conditions") && OldLoot.keyed(v, "condition")) {
 				stats.count("loot conditions");
 				out.put("condition", conditionList((List<?>) v));
-			} else if (key.equals("functions") && keyed(v, "function")) {
+			} else if (key.equals("functions") && OldLoot.keyed(v, "function")) {
 				stats.count("loot functions");
 				List<Object> fns = new ArrayList<>();
 				for (Object f : (List<?>) v) {
 					Map<String, Object> fn = new LinkedHashMap<>();
 					for (Map.Entry<String, Object> fe : cast(f).entrySet()) {
 						if (fe.getKey().equals("function")) fn.put("type", fe.getValue());
-						else if (fe.getKey().equals("conditions") && keyed(fe.getValue(), "condition")) fn.put("condition", conditionList((List<?>) fe.getValue()));
+						else if (fe.getKey().equals("conditions") && OldLoot.keyed(fe.getValue(), "condition")) fn.put("condition", conditionList((List<?>) fe.getValue()));
 						else if (LOOT_NUMBERS.contains(fe.getKey())) fn.put(fe.getKey(), uniformNumber(fe.getValue(), stats));
 						else fn.put(fe.getKey(), lootTable(fe.getValue(), stats));
 					}

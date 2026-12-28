@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import info.mudbourn.mmsuproot.data.OldLoot;
 import info.mudbourn.mmsuproot.remap.AccessWideners;
 import info.mudbourn.mmsuproot.disable.Disabler;
 import info.mudbourn.mmsuproot.remap.ClassRemap;
@@ -269,6 +270,51 @@ public final class ModSource {
 			report.note(mod.getMetadata().getId() + ": could not be scanned as a data pack, so its data was not converted: " + e);
 		}
 		return false;
+	}
+
+	static boolean shipsOldLoot(ModContainerImpl mod, Report report) {
+		try {
+			for (Path root : mod.getRootPaths()) {
+				List<Path> dataFolders;
+				try (Stream<Path> walk = Files.walk(
+					root,
+					3)) {
+					dataFolders = walk.filter(p -> p.getFileName() != null && p.getFileName().toString().equals("data") && Files.isDirectory(p)).toList();
+				}
+				for (Path data : dataFolders) {
+					try (Stream<Path> walk = Files.walk(data)) {
+						if (walk.anyMatch(file -> isOldLoot(
+							data,
+							file))) return true;
+					}
+				}
+			}
+		} catch (IOException | RuntimeException e) {
+			String id = mod.getMetadata().getId();
+			LOGGER.warn(
+				"Could not read the loot tables of {}",
+				id,
+				e);
+			report.note(id + ": its loot tables could not be read, so they were not converted: " + e);
+		}
+		return false;
+	}
+
+	private static boolean isOldLoot(Path data, Path file) {
+		Path inData = data.relativize(file);
+		if (inData.getNameCount() < 3) return false;
+		String path = inData.subpath(
+			1,
+			inData.getNameCount()).toString().replace(
+				'\\',
+				'/');
+		if (!OldLoot.readsFrom(path)) return false;
+		try {
+			String text = Files.readString(file);
+			return (text.contains("\"condition") || text.contains("\"function")) && OldLoot.matches(Json.parse(text));
+		} catch (IOException | RuntimeException e) {
+			return false;
+		}
 	}
 
 	/**

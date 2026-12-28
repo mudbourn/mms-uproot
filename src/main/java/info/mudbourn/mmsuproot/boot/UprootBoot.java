@@ -59,10 +59,14 @@ public final class UprootBoot implements LanguageAdapter {
 		for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
 			ModContainerImpl impl = (ModContainerImpl) mod;
 			if (ModSource.skip(impl)) continue;
-			if (ModSource.declares263Only(impl)) continue;
+			if (ModSource.declares263Only(impl)) {
+				convertLoot(impl);
+				continue;
+			}
 			if (ModSource.refersToIntermediary(impl, report)) targets.add(impl);
 			else if (ModSource.builtForOlder26(impl, report)) modern.add(impl);
 			else if (ModSource.legacyDataPack(impl, report)) DataShim.target(impl.getMetadata().getId(), report.mod(impl.getMetadata().getId()));
+			else convertLoot(impl);
 		}
 
 		if (targets.isEmpty() && modern.isEmpty()) {
@@ -142,6 +146,8 @@ public final class UprootBoot implements LanguageAdapter {
 			if (ModSource.shipsOldWorldgen(mod, report)) {
 				DataShim.target(id, entry);
 				entry.notes.add("ships worldgen in folders 26.3 renamed: its data goes through the data shim");
+			} else {
+				convertLoot(mod);
 			}
 		}
 		for (ModSource src : new ArrayList<>(sources)) {
@@ -172,6 +178,18 @@ public final class UprootBoot implements LanguageAdapter {
 			audit.start();
 		}
 		report.write();
+	}
+
+	private static void convertLoot(ModContainerImpl mod) {
+		if (!ModSource.shipsOldLoot(
+			mod,
+			report)) return;
+		String id = mod.getMetadata().getId();
+		Report.Entry entry = report.mod(id);
+		entry.notes.add("ships loot tables in an older format: they go through the data shim");
+		DataShim.lootTarget(
+			id,
+			entry);
 	}
 
 	private static void installHooks(List<ModSource> sources, EnvType side) {
