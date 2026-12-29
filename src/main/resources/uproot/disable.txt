@@ -196,3 +196,16 @@ mixin net/greenjab/nekomasfixed/mixin/SkeletonMixin | turns skeletons under wate
 mixin net/greenjab/nekomasfixed/mixin/BlockMixin | magma blocks broken without Silk Touch can turn into lava
 mixin net/greenjab/nekomasfixed/mixin/target_dummy/CarvedPumpkinBlockMixin | builds the target dummy, which the pack leaves out
 noop net/greenjab/nekomasfixed/mixin/PlayerMixin checkForEdibles * | food carried in the Nether rots
+
+# ---- Bards
+mixin com/bards/mixin/ModelLoaderMixin | loaded the held instrument models into the 1.21.1 model loader; data.ConvertedAssets writes item definitions that pick them
+mixin com/bards/mixin/ItemRendererMixin | swapped in the held model while the item was drawn; the item definitions do it now
+mixin com/bards/mixin/ItemRendererAccessor | only served ItemRendererMixin
+mixin com/bards/mixin/VillagerHeldItemFeatureRendererMixin | drew the played instrument from the 1.21.1 layer; mixin.LuthierInstrumentLayerMixin calls the mod's renderer from the 26.3 layer
+drop com/bards/mixin/LuthierVillagerMixin wrapInitBrain * | gave the luthier its own day; 26.3 has no schedule objects, so it keeps the ordinary villager day
+noop com/bards/worldgen/villages/BardVillagers registerSchedule * | builds that day with the 1.21.1 schedule builder; the mod never calls it
+noop com/bards/worldgen/villages/BardVillagers lambda$registerVillagers$2 * | an enchanted item trade, rolled when asked for; 26.3 trades are data and these are not converted, the emerald trades work
+noop com/bards/worldgen/villages/BardVillagers lambda$registerVillagers$3 * | an enchanted item trade, rolled when asked for; 26.3 trades are data and these are not converted, the emerald trades work
+noop com/bards/worldgen/villages/BardVillagers lambda$registerVillagers$4 * | an enchanted item trade, rolled when asked for; 26.3 trades are data and these are not converted, the emerald trades work
+noop com/bards/worldgen/villages/BardVillagers lambda$registerVillagers$5 * | an enchanted item trade, rolled when asked for; 26.3 trades are data and these are not converted, the emerald trades work
+stub com/bards/client/particle/PopupParticle | replaced by mms-render-common's popup particle

@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -28,11 +29,15 @@ import info.mudbourn.mmsuproot.util.Json;
  *
  * <p>Per mod it replaces {@code fabric} with {@code fabric-api}, widens a {@code minecraft} or
  * {@code java} range that excludes 26.3 or Java 25, and swaps removed Fabric API module ids for
- * the ones that replaced them. Jar-in-jar mods are read too.
+ * the ones that replaced them. A range on a library that another mod now stands in for with
+ * {@code provides} is widened, since Loader compares it against the providing mod's own version.
+ * Jar-in-jar mods are read too.
  */
 public final class OverridesTool {
 	private static final int[] MINECRAFT = {26, 3, 0};
 	private static final int[] JAVA = {25, 0, 0};
+	/** Libraries MMS mods stand in for with {@code provides}. */
+	private static final Set<String> STAND_INS = Set.of("mrpg_lib");
 	private static final String[] KINDS = {"depends", "recommends", "suggests"};
 
 	private OverridesTool() { }
@@ -133,6 +138,9 @@ public final class OverridesTool {
 				} else if (aliases.containsKey(dep)) {
 					remove.put(dep, "*");
 					add.put(aliases.get(dep), "*");
+				} else if (STAND_INS.contains(dep)) {
+					remove.put(dep, "*");
+					add.put(dep, "*");
 				} else if (dep.equals("minecraft") && !Ranges.admits(range, MINECRAFT)) {
 					remove.put(dep, "*");
 					add.put(dep, "*");

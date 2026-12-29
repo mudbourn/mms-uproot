@@ -34,8 +34,11 @@ public final class Renames {
 	/** A constructor whose descriptor changed; calls pass the {@code inserted} fields as the new arguments. */
 	public record Ctor(String oldDesc, String newDesc, List<Inserted> inserted) { }
 
-	/** A constructor whose arguments a static helper converts: the helper takes the old arguments and returns the new ones as an {@code Object[]}. */
-	public record CtorAdapt(String oldDesc, String newDesc, String helperOwner, String helperName) { }
+	/**
+	 * A constructor whose arguments a static helper converts: the helper takes the old arguments, as {@code helperDesc} declares them,
+	 * and returns the new ones as an {@code Object[]}.
+	 */
+	public record CtorAdapt(String oldDesc, String newDesc, String helperOwner, String helperName, String helperDesc) { }
 
 	/** An override whose 26.3 descriptor differs: {@code owner} is the 26.3 type that declares {@code newDesc}. */
 	public record Bridge(String owner, String name, String oldDesc, String newDesc) { }
@@ -300,7 +303,8 @@ public final class Renames {
 			}
 			case "ctoradapt" -> {
 				String[] h = helper(p[4], line);
-				r.ctorAdapts.computeIfAbsent(p[1], k -> new ArrayList<>()).add(new CtorAdapt(p[2], p[3], h[0], h[1]));
+				String helperDesc = p.length > 5 ? p[5] : Type.getMethodDescriptor(Type.getType(Object[].class), Type.getArgumentTypes(p[2]));
+				r.ctorAdapts.computeIfAbsent(p[1], k -> new ArrayList<>()).add(new CtorAdapt(p[2], p[3], h[0], h[1], helperDesc));
 			}
 			default -> { }
 			}

@@ -1,5 +1,7 @@
 package info.mudbourn.mmsuproot.shim.entity;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -25,5 +27,16 @@ public final class LegacyRenderStates {
 	 */
 	public static BlockState carriedBlock(EndermanRenderState state) {
 		return CARRIED.get(state);
+	}
+
+	/** The villager each render state was last filled from, kept by mixin.LuthierVillagerRendererMixin. */
+	private static final Map<VillagerRenderState, Entity> VILLAGERS = new WeakHashMap<>();
+
+	public static void setVillager(VillagerRenderState state, Entity villager) {
+		VILLAGERS.put(state, villager);
+	}
+
+	public static Entity villager(VillagerRenderState state) {
+		return VILLAGERS.get(state);
 	}
 }

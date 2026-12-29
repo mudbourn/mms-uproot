@@ -10,7 +10,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 /**
  * An item built without an id. 1.21.1 made an item first and gave it a name when it was registered; 1.21.2 wants the id in the item's properties,
@@ -34,11 +36,12 @@ public final class LegacyItemIds {
 	}
 
 	/**
-	 * {@code Registry.register(Registry, Identifier, Object)}: an item made without an id learns the one it is registered under, then registers as it always did.
+	 * {@code Registry.register(Registry, Identifier, Object)}: an item or a block made without an id learns the one it is registered under, then registers as it always did.
 	 */
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static Object register(Registry registry, Identifier id, Object value) {
 		if (registry == BuiltInRegistries.ITEM && value instanceof Item item) bind(item, id);
+		if (registry == BuiltInRegistries.BLOCK && value instanceof Block block) LegacyBlockIds.bind(block, id);
 		return Registry.register(registry, id, value);
 	}
 
@@ -47,6 +50,7 @@ public final class LegacyItemIds {
 		if (properties == null) return;
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id);
 		properties.setId(key);
+		if (item instanceof BlockItem) properties.useBlockDescriptionPrefix(); // 1.21.1 took a block item's name from its block
 		item.descriptionId = properties.effectiveDescriptionId();
 		DataComponentInitializers initializers = BuiltInRegistries.DATA_COMPONENT_INITIALIZERS;
 		initializers.add(key, properties.finalizeInitializer(Component.translatable(item.descriptionId), properties.effectiveModel()));

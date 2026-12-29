@@ -34,6 +34,8 @@ final class ConvertedAssets {
 	private static final String[][] KINDS = {
 			{"_wall_hanging_sign", "wall_hanging"}, {"_hanging_sign", "hanging"}, {"_wall_sign", "wall"}, {"_sign", "standing"}};
 
+	private static final String TWO_MODE_TAG = "two_mode_instrument";
+
 	/** A rectangle of the old sheet and where 26.3 expects it: sx, sy, w, h, dx, dy. */
 	private static final int[][] SIGN = {
 			{2, 0, 24, 2, 0, 0}, {26, 0, 24, 2, 0, 28}, {2, 2, 24, 12, 0, 2}, {28, 2, 24, 12, 0, 16},
@@ -118,6 +120,7 @@ final class ConvertedAssets {
 			signs(served);
 			farmlands(served);
 			if (era1211) {
+				twoModeItems(served);
 				itemDefinitions(served);
 				equipment(served);
 			}
@@ -206,10 +209,48 @@ final class ConvertedAssets {
 				String path = id.getPath();
 				if (!path.endsWith(".json")) return;
 				String rel = path.substring("models/item/".length(), path.length() - ".json".length());
+				if (served.containsKey(ns + ":items/" + rel + ".json")) return;
 				if (pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath(ns, "items/" + rel + ".json")) != null) return;
 				served.put(ns + ":items/" + rel + ".json", Legacy1211Data.itemDefinition(ns, rel));
 				count("item definitions made");
 			});
+		}
+	}
+
+	/**
+	 * Items a 1.21.1 mod drew with a second model in the hand, {@code <name>_model}, by a hook on the item renderer. The mod lists
+	 * them in its item tag {@code two_mode_instrument}; their definition picks the model by where the item is shown.
+	 */
+	private void twoModeItems(Map<String, byte[]> served) {
+		for (String ns : pack.getNamespaces(PackType.CLIENT_RESOURCES)) {
+			Set<Identifier> items = new HashSet<>();
+			taggedItems(Identifier.fromNamespaceAndPath(ns, TWO_MODE_TAG), items, new HashSet<>());
+			for (Identifier item : items) {
+				String held = "models/item/" + item.getPath() + "_model.json";
+				if (pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath(item.getNamespace(), held)) == null) continue;
+				served.put(item.getNamespace() + ":items/" + item.getPath() + ".json", Legacy1211Data.twoModeItemDefinition(item.getNamespace(), item.getPath()));
+				count("two model item definitions made");
+			}
+		}
+	}
+
+	/** The items of one of this pack's own item tags, following the tags it includes. */
+	private void taggedItems(Identifier tag, Set<Identifier> items, Set<Identifier> seen) {
+		if (!seen.add(tag)) return;
+		IoSupplier<InputStream> supplier = pack.getResource(PackType.SERVER_DATA, Identifier.fromNamespaceAndPath(tag.getNamespace(), "tags/item/" + tag.getPath() + ".json"));
+		if (supplier == null) return;
+		try (InputStream in = supplier.get()) {
+			if (!(Json.parseObject(new String(in.readAllBytes(), StandardCharsets.UTF_8)).get("values") instanceof List<?> values)) return;
+			for (Object value : values) {
+				String name = String.valueOf(value instanceof Map<?, ?> entry ? entry.get("id") : value);
+				boolean nested = name.startsWith("#");
+				Identifier id = Identifier.tryParse(nested ? name.substring(1) : name);
+				if (id == null) continue;
+				if (nested) taggedItems(id, items, seen);
+				else items.add(id);
+			}
+		} catch (IOException | RuntimeException e) {
+			report.dataFailures.add(tag + " item tag: " + e);
 		}
 	}
 

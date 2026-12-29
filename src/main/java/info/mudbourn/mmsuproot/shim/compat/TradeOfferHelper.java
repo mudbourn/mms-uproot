@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 import info.mudbourn.mmsuproot.data.gen.Trades;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -24,6 +25,13 @@ public final class TradeOfferHelper {
 
 	public static void registerVillagerOffers(ResourceKey<VillagerProfession> profession, int level, Consumer<List<LegacyVillagerTrades.ItemListing>> factory) {
 		registerVillagerOffers(profession, level, (listings, rebalanced) -> factory.accept(listings));
+	}
+
+	/** 1.21.1's form, which names the profession itself. */
+	public static void registerVillagerOffers(VillagerProfession profession, int level, Consumer<List<LegacyVillagerTrades.ItemListing>> factory) {
+		List<LegacyVillagerTrades.ItemListing> listings = new java.util.ArrayList<>();
+		factory.accept(listings);
+		Trades.addVillager(BuiltInRegistries.VILLAGER_PROFESSION.getKey(profession), level, listings);
 	}
 
 	/** The form that tells the rebalanced trade experiment apart; 26.3 has the one set of trades, so the plain listings are the ones used. */

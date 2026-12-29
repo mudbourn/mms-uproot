@@ -942,4 +942,20 @@ public final class FeatureJson {
 		m.put("offset", List.of(0L, -1L, 0L));
 		return m;
 	}
+
+	/** Lithostitched 1's {@code limited} pool element, wherever it is written: Lithostitched 2 has it as {@code delegating} with a {@code max_count}. */
+	static Object limitedPoolElements(Object value, Stats stats) {
+		if (value instanceof List<?> list) return list.stream().map(o -> limitedPoolElements(o, stats)).toList();
+		if (!(value instanceof Map<?, ?> map)) return value;
+		boolean limited = "lithostitched:limited".equals(map.get("element_type"));
+		Map<String, Object> out = new LinkedHashMap<>();
+		for (Map.Entry<?, ?> e : map.entrySet()) {
+			String key = String.valueOf(e.getKey());
+			if (limited && key.equals("element_type")) out.put(key, "lithostitched:delegating");
+			else if (limited && key.equals("limit")) out.put("max_count", e.getValue());
+			else out.put(key, limitedPoolElements(e.getValue(), stats));
+		}
+		if (limited) stats.count("lithostitched limited pool elements converted");
+		return out;
+	}
 }

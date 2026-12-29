@@ -1,6 +1,9 @@
 package info.mudbourn.mmsuproot.shim.item;
 
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.tags.TagKey;
 import java.lang.reflect.Constructor;
+import java.util.Arrays;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
@@ -10,6 +13,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.ItemStack;
 
 /** Item calls whose result needs state that 26.3 only has later than a mod's init. */
@@ -73,5 +77,16 @@ public final class LegacyItems {
 		public static final Item CYAN_BANNER = Items.BANNER.cyan();
 
 		private Banners() { }
+	}
+
+	/** 1.21.1's {@code Ingredient.of(TagKey)}; 26.3 takes the items of the tag, which must be bound. */
+	public static Ingredient ingredient(TagKey<Item> tag) {
+		return Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(tag));
+	}
+
+	/** 1.21.1's {@code Ingredient.of(ItemLike...)}, where air (an id nothing registered) counted for nothing; null when that leaves no item. */
+	public static Ingredient ingredient(ItemLike... items) {
+		ItemLike[] present = Arrays.stream(items).filter(item -> item.asItem() != Items.AIR).toArray(ItemLike[]::new);
+		return present.length == 0 ? null : Ingredient.of(present);
 	}
 }

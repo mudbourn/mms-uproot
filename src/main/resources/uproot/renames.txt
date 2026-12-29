@@ -65,11 +65,13 @@
 #                                  class's stand-in for calls. The offline scan reports every call of a member of CLASS as a real gap.
 # interface CLASS                 CLASS (an internal name of another mod's library, not the game's: those are read from the game) was a class in
 #                                  1.21.11 and is an interface now, so calls of its methods use invokeinterface. e.g. interface eu/pb4/placeholders/api/PlaceholderContext
-# ctoradapt OWNER OLDDESC NEWDESC HELPER.method
+# ctoradapt OWNER OLDDESC NEWDESC HELPER.method [HELPERDESC]
 #                                  a constructor whose arguments change in more ways than ctor can say. Calls
 #                                  (invokespecial, so both new X(...) and super(...)) and X::new references pass the
 #                                  old arguments to the static HELPER.method(OLDDESC arguments) that returns the new
 #                                  ones as an Object[]; each element is cast (or unboxed) to its NEWDESC type.
+#                                  An optional HELPERDESC is the helper's descriptor when it takes some arguments as a
+#                                  wider type, for the types of a library Uproot is not built against.
 #                                  e.g. ctoradapt net/minecraft/world/level/block/grower/TreeGrower (Ljava/lang/String;F...)V (Ljava/lang/String;...)V info/mudbourn/mmsuproot/shim/block/LegacyBlocks.treeGrowerArgs
 # instanceadapt CLASS HELPER.method
 #                                  an instanceof test of CLASS (26.3 name) becomes invokestatic HELPER.method(Object)Z. For a class that 26.3

@@ -117,4 +117,9 @@ public final class LegacyArmor {
 			throw new IllegalStateException("Could not make a weapon material", t);
 		}
 	}
+
+	/** 1.21.1's {@code ArmorMaterial.getDefense(ArmorItem.Type)}. */
+	public static int defense(ArmorMaterial material, ArmorType type) {
+		return material.defense().getOrDefault(type, 0);
+	}
 }

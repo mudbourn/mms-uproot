@@ -286,7 +286,8 @@ final class ConvertedView {
 		legacyBlockTags(served, added, namespaces, stats);
 
 		// Lithostitched on 26.3 has no add_surface_rule modifier, since surface rules became material rules; a mod that also registers
-		// its rules through TerraBlender (Nether Descent) keeps them that way, so the modifier file is left out instead of failing the registry
+		// its rules through TerraBlender (Nether Descent) keeps them that way, so the modifier file is left out instead of failing the registry.
+		// Its limited pool element became a setting of the delegating one.
 		for (String ns : pack.getNamespaces(PackType.SERVER_DATA)) {
 			pack.listResources(PackType.SERVER_DATA, ns, "lithostitched/worldgen_modifier", (id, supplier) -> {
 				if (!id.getPath().endsWith(".json")) return;
@@ -296,6 +297,12 @@ final class ConvertedView {
 					if ("lithostitched:add_surface_rule".equals(root.get("type"))) {
 						hidden.add(key);
 						stats.count("lithostitched add_surface_rule left out");
+						return;
+					}
+					Object converted = FeatureJson.limitedPoolElements(root, stats);
+					if (!converted.equals(root)) {
+						served.put(key, Json.write(converted).getBytes(StandardCharsets.UTF_8));
+						report.dataConvertedFiles.incrementAndGet();
 					}
 				} catch (IOException | RuntimeException e) {
 					fail(key, e);

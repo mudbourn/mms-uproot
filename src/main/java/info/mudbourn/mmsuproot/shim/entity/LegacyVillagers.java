@@ -1,5 +1,7 @@
 package info.mudbourn.mmsuproot.shim.entity;
 
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.npc.villager.Villager;
 
 /**
@@ -23,5 +25,10 @@ public final class LegacyVillagers {
 	/** {@code Villager.assignProfessionWhenSpawned()}: true from a structure spawn until the villager's first server tick. */
 	public static boolean assignProfessionWhenSpawned(Villager villager) {
 		return ((StructureSpawnedVillager) villager).mms_uproot$assignProfessionWhenSpawned();
+	}
+
+	/** 1.21.1's {@code VillagerData.getProfession()}, which answered the profession rather than a holder of it. */
+	public static VillagerProfession profession(VillagerData data) {
+		return data.profession().value();
 	}
 }

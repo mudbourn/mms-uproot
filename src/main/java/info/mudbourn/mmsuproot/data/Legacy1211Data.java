@@ -63,12 +63,26 @@ public final class Legacy1211Data {
 		return value;
 	}
 
-	/** The item definition for an item model file: it shows the model the file is. */
-	static byte[] itemDefinition(String namespace, String modelPath) {
+	/** The item definition of an item with a flat model for the inventory and a {@code _model} one for the hand. */
+	static byte[] twoModeItemDefinition(String namespace, String name) {
+		Map<String, Object> select = new LinkedHashMap<>();
+		select.put("type", "minecraft:select");
+		select.put("property", "minecraft:display_context");
+		select.put("cases", List.of(Map.of("when", List.of("gui", "ground", "fixed", "on_shelf"), "model", plainModel(namespace, name))));
+		select.put("fallback", plainModel(namespace, name + "_model"));
+		return Json.write(Map.of("model", select)).getBytes(StandardCharsets.UTF_8);
+	}
+
+	private static Map<String, Object> plainModel(String namespace, String modelPath) {
 		Map<String, Object> model = new LinkedHashMap<>();
 		model.put("type", "minecraft:model");
 		model.put("model", namespace + ":item/" + modelPath);
-		return Json.write(Map.of("model", model)).getBytes(StandardCharsets.UTF_8);
+		return model;
+	}
+
+	/** The item definition for an item model file: it shows the model the file is. */
+	static byte[] itemDefinition(String namespace, String modelPath) {
+		return Json.write(Map.of("model", plainModel(namespace, modelPath))).getBytes(StandardCharsets.UTF_8);
 	}
 
 	/** The name of the transparent texture a material without textures wears; an asset needs a layer, and this one draws nothing. */

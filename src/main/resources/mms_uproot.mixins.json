@@ -4,6 +4,7 @@
 	"package": "info.mudbourn.mmsuproot.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"BlockPropertiesMixin",
 		"BlockTransformerMixin",
 		"GenPackMixin",
 		"ItemMixin",
@@ -42,6 +43,9 @@
 		"HumanoidAttackArmMixin",
 		"LegacyTextInputCloseMixin",
 		"LegacyTextInputMixin",
+		"LuthierInstrumentLayerMixin",
+		"LuthierVillagerModelMixin",
+		"LuthierVillagerRendererMixin",
 		"MinecraftScreenMixin",
 		"PictureInPictureRendererMixin",
 		"ScreenBackgroundMixin",

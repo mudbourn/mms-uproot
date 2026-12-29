@@ -661,8 +661,7 @@ public final class ClassRemap {
 		 * {@code new X(...)} and {@code super(...)} alike (the helper is static).
 		 */
 		private static void adapt(MethodVisitor mv, String owner, Renames.CtorAdapt a) {
-			mv.visitMethodInsn(Opcodes.INVOKESTATIC, a.helperOwner(), a.helperName(),
-					Type.getMethodDescriptor(Type.getType(Object[].class), Type.getArgumentTypes(a.oldDesc())), false);
+			mv.visitMethodInsn(Opcodes.INVOKESTATIC, a.helperOwner(), a.helperName(), a.helperDesc(), false);
 			Type[] now = Type.getArgumentTypes(a.newDesc());
 			for (int i = 0; i < now.length; i++) {
 				Type t = now[i];

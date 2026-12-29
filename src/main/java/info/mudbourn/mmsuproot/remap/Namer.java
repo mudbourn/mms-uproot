@@ -3,6 +3,7 @@ package info.mudbourn.mmsuproot.remap;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -456,9 +457,19 @@ public final class Namer {
 		for (Map.Entry<String, Object> c : classes.entrySet()) {
 			if (!(c.getValue() instanceof Map<?, ?> entries)) continue;
 			String mixinClass = c.getKey().replace('.', '/');
-			for (Map.Entry<String, Object> e : ((Map<String, Object>) entries).entrySet()) {
-				if (e.getValue() instanceof String v) e.setValue(rewrite(v, mixinClass, false));
+			Map<String, Object> refs = (Map<String, Object>) entries;
+			Map<String, Object> aliases = new LinkedHashMap<>();
+			for (Map.Entry<String, Object> e : refs.entrySet()) {
+				if (!(e.getValue() instanceof String v)) continue;
+				e.setValue(rewrite(v, mixinClass, false));
+				// Mixin looks an entry up by the annotation's string, which may have been rewritten in the mixin class. Where a rule gave
+				// the annotation its new text, that text is the answer and must not lead back to the old entry.
+				if (renames.mixinAnnotationStrings(mixinClass).keySet().stream().anyMatch(e.getKey()::contains)
+						|| renames.annotationStrings().keySet().stream().anyMatch(e.getKey()::contains)) continue;
+				String key = rewrite(e.getKey(), mixinClass, false);
+				if (!refs.containsKey(key)) aliases.put(key, e.getValue());
 			}
+			refs.putAll(aliases);
 		}
 	}
 }

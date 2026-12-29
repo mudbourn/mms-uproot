@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
@@ -50,7 +52,20 @@ public final class BlockRenderLayerMap {
 		}));
 	}
 
+	/** 1.21.1's table was an interface with one instance. */
+	public static final BlockRenderLayerMap INSTANCE = new BlockRenderLayerMap();
+
 	private BlockRenderLayerMap() { }
+
+	/** 1.21.1's {@code INSTANCE.putBlock}, which listed a render type where 26.3 has chunk layers. */
+	public static void putBlock(BlockRenderLayerMap map, Block block, RenderType type) {
+		putBlock(block, type == RenderTypes.translucentMovingBlock() ? ChunkSectionLayer.TRANSLUCENT : ChunkSectionLayer.CUTOUT);
+	}
+
+	/** 1.21.1's {@code RenderType.cutout()}, which mods pass to {@code putBlock}. */
+	public static RenderType cutout() {
+		return RenderTypes.cutoutMovingBlock();
+	}
 
 	public static void putBlock(Block block, ChunkSectionLayer layer) {
 		LAYERS.put(block, layer);

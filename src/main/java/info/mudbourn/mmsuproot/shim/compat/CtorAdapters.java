@@ -142,4 +142,11 @@ public final class CtorAdapters {
 			net.minecraft.world.level.block.state.BlockState defaultState, java.util.List<?> low, java.util.List<?> high) {
 		return new Object[] {seed, parameters.toNoise(), scale, threshold, highChance, defaultState, low, high};
 	}
+
+	/** 1.21.1's {@code VillagerProfession}, named by its id as a string; the name shown is the translation of that id. */
+	public static Object[] villagerProfessionNamed(String name, Predicate<Holder<PoiType>> heldJobSite, Predicate<Holder<PoiType>> acquirableJobSite,
+		ImmutableSet<Item> requestedItems, ImmutableSet<Block> secondaryPoi, SoundEvent workSound) {
+		Component shown = Component.translatable("entity.minecraft.villager." + name.replace(':', '.'));
+		return villagerProfession(shown, heldJobSite, acquirableJobSite, requestedItems, secondaryPoi, workSound);
+	}
 }

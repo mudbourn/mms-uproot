@@ -53,3 +53,9 @@ accessible method net/minecraft/world/item/Item$Properties effectiveDescriptionI
 accessible method net/minecraft/world/item/Item$Properties finalizeInitializer (Lnet/minecraft/network/chat/Component;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/core/component/DataComponentInitializers$Initializer;
 mutable field net/minecraft/world/item/Item descriptionId Ljava/lang/String;
 accessible field net/minecraft/world/item/Item descriptionId Ljava/lang/String;
+mutable field net/minecraft/world/level/block/state/BlockBehaviour descriptionId Ljava/lang/String;
+accessible field net/minecraft/world/level/block/state/BlockBehaviour descriptionId Ljava/lang/String;
+mutable field net/minecraft/world/level/block/state/BlockBehaviour drops Ljava/util/Optional;
+accessible field net/minecraft/world/level/block/state/BlockBehaviour drops Ljava/util/Optional;
+accessible method net/minecraft/world/level/block/state/BlockBehaviour$Properties effectiveDescriptionId ()Ljava/lang/String;
+accessible method net/minecraft/world/level/block/state/BlockBehaviour$Properties effectiveDrops ()Ljava/util/Optional;

@@ -1,5 +1,8 @@
 package info.mudbourn.mmsuproot.shim.compat;
 
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.HolderSet;
+import java.util.stream.Stream;
 import java.util.Optional;
 
 import net.minecraft.core.Holder;
@@ -33,5 +36,10 @@ public final class LegacyHolders {
 	public static boolean areComponentsBound(Holder<?> holder) {
 		Holder.Reference<?> entry = registered(holder);
 		return entry != null && entry.areComponentsBound();
+	}
+
+	/** 1.21.1's {@code Registry.getTagNames()}. */
+	public static <T> Stream<TagKey<T>> tagNames(Registry<T> registry) {
+		return registry.getTags().map(HolderSet.Named::key);
 	}
 }

@@ -122,3 +122,67 @@ argbridge net/spell_engine/api/effect/CustomModelStatusEffect$Renderer renderEff
 # Elemental Wizards hooks Spell Engine's cloud renderer, which now draws into the collector; its handlers never read the buffer source
 handler net/elemental_wizards_rpg/mixin/SpellCloudRendererMixin captureCloud (Lnet/spell_engine/entity/SpellCloud;Lnet/spell_engine/api/spell/Spell$Delivery$Cloud$ClientData;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V 0,1,2,3,null,5
 handler net/elemental_wizards_rpg/mixin/SpellCloudRendererMixin releaseCloud (Lnet/spell_engine/entity/SpellCloud;Lnet/spell_engine/api/spell/Spell$Delivery$Cloud$ClientData;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V 0,1,2,3,null,5
+
+# ---- MRPG Lib: its features live in MMS mods (mms-weapons and mms-render-common), and the mods that call it are pointed there
+class com/mrpg_lib/compat/spell_engine/MrpgLibSpells info/mudbourn/mmsweapons/magic/MagicSpells
+class com/mrpg_lib/compat/spell_engine/MrpgLibSpells$Entry info/mudbourn/mmsweapons/magic/MagicSpells$Entry
+class com/mrpg_lib/compat/spell_engine/SpellBuilderHelper info/mudbourn/mmsweapons/magic/SpellBuilderHelper
+class com/mrpg_lib/compat/spell_engine/particle/MoreSpellParticles info/mudbourn/mmsweapons/magic/MoreSpellParticles
+class com/mrpg_lib/compat/spell_power/MoreSpellSchools info/mudbourn/mmsweapons/magic/MoreSpellSchools
+class com/mrpg_lib/entity/ISpellCasterEntity info/mudbourn/mmsweapons/magic/SpellCasterEntity
+class com/mrpg_lib/item/MRPGCItemGroups info/mudbourn/mmsweapons/magic/MagicItemGroups
+class com/mrpg_lib/item/MRPGCItems info/mudbourn/mmsweapons/magic/MagicItems
+class com/mrpg_lib/sounds/MRPGLibSounds info/mudbourn/mmsweapons/magic/MagicSounds
+class com/mrpg_lib/sounds/MRPGLibSounds$Entry info/mudbourn/mmsweapons/magic/MagicSounds$Entry
+class com/mrpg_lib/util/AllyHelper info/mudbourn/mmsweapons/magic/AllyHelper
+class com/mrpg_lib/util/CustomMethods info/mudbourn/mmsweapons/magic/CustomMethods
+class com/mrpg_lib/client/particle/MoreParticles info/mudbourn/mmsrendercommon/particle/MoreParticles
+class com/mrpg_lib/client/particle/PopupParticleEffect info/mudbourn/mmsrendercommon/particle/PopupParticleEffect
+class com/mrpg_lib/compat/player_animator/api/MobAnimationLayer info/mudbourn/mmsrendercommon/mobanimation/MobAnimationLayer
+class com/mrpg_lib/compat/player_animator/api/MobAnimationOptions info/mudbourn/mmsrendercommon/mobanimation/MobAnimationOptions
+class com/mrpg_lib/compat/player_animator/api/MobAnimationOptions$Mirror info/mudbourn/mmsrendercommon/mobanimation/MobAnimationOptions$Mirror
+class com/mrpg_lib/compat/player_animator/api/MobAnimations info/mudbourn/mmsrendercommon/mobanimation/MobAnimations
+class com/mrpg_lib/compat/player_animator/client/MobAnimationRenderHook info/mudbourn/mmsrendercommon/client/mobanimation/MobAnimationRenderHook
+class com/mrpg_lib/compat/player_animator/client/MobModelAdapter info/mudbourn/mmsrendercommon/client/mobanimation/MobModelAdapter
+class com/mrpg_lib/compat/player_animator/client/MobModelAdapters info/mudbourn/mmsrendercommon/client/mobanimation/MobModelAdapters
+class com/mrpg_lib/compat/player_animator/client/MobModelParts info/mudbourn/mmsrendercommon/client/mobanimation/MobModelParts
+class com/mrpg_lib/compat/player_animator/client/VillagerModelAdapter info/mudbourn/mmsrendercommon/client/mobanimation/VillagerModelAdapter
+
+# ---- libraries whose packages moved on 26.3
+package net/fabric_extras/ranged_weapon/api net/rpg_foundation/ranged_weapon/api
+package net/fabric_extras/structure_pool/api net/rpg_foundation/structure_pool/api
+
+# ---- Bards
+# its popup particle drew with the 1.21.1 tessellator; mms-render-common's draws the same thing
+class com/bards/content/PopupParticleEffect info/mudbourn/mmsrendercommon/particle/PopupParticleEffect
+class com/bards/client/particle/PopupParticle$Factory info/mudbourn/mmsrendercommon/client/particle/PopupParticle$Factory
+class net/minecraft/client/renderer/ItemInHandRenderer info/mudbourn/mmsrendercommon/client/legacy/HeldItemRenderer
+class net/minecraft/world/level/block/state/properties/DirectionProperty net/minecraft/world/level/block/state/properties/EnumProperty
+class net/minecraft/world/entity/schedule/Schedule info/mudbourn/mmsuproot/shim/compat/LegacySchedule
+# the luthier: the arm pose was given the villager, and the hooks on the villager model name their methods by 1.21.1 names
+mixinannotation com/bards/mixin/VillagerResemblingModelMixin setAngles setupAnim(Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;)V
+handler com/bards/mixin/VillagerResemblingModelMixin bards_rpg$poseArms (Lnet/minecraft/client/renderer/entity/state/VillagerRenderState;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V info/mudbourn/mmsuproot/shim/client/LegacyLuthier.entity,info/mudbourn/mmsuproot/shim/client/LegacyLuthier.walkPosition,info/mudbourn/mmsuproot/shim/client/LegacyLuthier.walkSpeed,null,null,null
+# a self damaging note hooks hurt, which is hurtServer with the level first
+mixinannotation com/bards/mixin/DiscordantNoteMixin damage hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z
+handler com/bards/mixin/DiscordantNoteMixin discordantNote$selfDamage (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;FLorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V 1,2
+ctoradapt net/minecraft/world/entity/npc/villager/VillagerProfession (Ljava/lang/String;Ljava/util/function/Predicate;Ljava/util/function/Predicate;Lcom/google/common/collect/ImmutableSet;Lcom/google/common/collect/ImmutableSet;Lnet/minecraft/sounds/SoundEvent;)V (Lnet/minecraft/network/chat/Component;Ljava/util/function/Predicate;Ljava/util/function/Predicate;Lcom/google/common/collect/ImmutableSet;Lcom/google/common/collect/ImmutableSet;Lnet/minecraft/sounds/SoundEvent;Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;)V info/mudbourn/mmsuproot/shim/compat/CtorAdapters.villagerProfessionNamed
+callinst net/minecraft/world/entity/npc/villager/VillagerData getProfession ()Lnet/minecraft/world/entity/npc/villager/VillagerProfession; info/mudbourn/mmsuproot/shim/entity/LegacyVillagers.profession
+callinst net/minecraft/world/item/equipment/ArmorMaterial getDefense (Lnet/minecraft/world/item/equipment/ArmorType;)I info/mudbourn/mmsuproot/shim/item/LegacyArmor.defense
+method net/minecraft/core/Registry getTag get (Lnet/minecraft/tags/TagKey;)Ljava/util/Optional;
+callinst net/minecraft/core/Registry getTagNames ()Ljava/util/stream/Stream; info/mudbourn/mmsuproot/shim/compat/LegacyHolders.tagNames
+callmove net/minecraft/world/item/crafting/Ingredient of (Lnet/minecraft/tags/TagKey;)Lnet/minecraft/world/item/crafting/Ingredient; info/mudbourn/mmsuproot/shim/item/LegacyItems ingredient
+callmove net/minecraft/world/item/crafting/Ingredient of ([Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/item/crafting/Ingredient; info/mudbourn/mmsuproot/shim/item/LegacyItems ingredient
+# a jukebox song named by key before the song registry is read
+class net/minecraft/world/item/EitherHolder info/mudbourn/mmsuproot/shim/item/LegacyEitherHolder
+ctoradapt net/minecraft/world/item/JukeboxPlayable (Linfo/mudbourn/mmsuproot/shim/item/LegacyEitherHolder;Z)V (Lnet/minecraft/core/Holder;)V info/mudbourn/mmsuproot/shim/item/LegacyJukebox.playableArgs
+callinst net/minecraft/world/item/Item$Properties component (Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Lnet/minecraft/world/item/Item$Properties; info/mudbourn/mmsuproot/shim/item/LegacyJukebox.component
+class net/fabricmc/fabric/api/blockrenderlayer/v1/BlockRenderLayerMap info/mudbourn/mmsuproot/shim/client/BlockRenderLayerMap
+callinst info/mudbourn/mmsuproot/shim/client/BlockRenderLayerMap putBlock (Lnet/minecraft/world/level/block/Block;Lnet/minecraft/client/renderer/rendertype/RenderType;)V info/mudbourn/mmsuproot/shim/client/BlockRenderLayerMap.putBlock
+callmove net/minecraft/client/renderer/rendertype/RenderType cutout ()Lnet/minecraft/client/renderer/rendertype/RenderType; info/mudbourn/mmsuproot/shim/client/BlockRenderLayerMap cutout
+callmove net/minecraft/util/Mth cos (F)F info/mudbourn/mmsuproot/shim/compat/LegacyMath cos
+
+# Spell Engine ranged weapons took the repair ingredient as a supplier; 26.3 takes a repair tag (see shim.item.LegacyRanged).
+class net/spell_engine/rpg_series/item/RangedWeapon$RangedFactory info/mudbourn/mmsuproot/shim/item/LegacyRanged$Factory
+calldesc info/mudbourn/mmsuproot/shim/item/LegacyRanged$Factory create (Lnet/minecraft/world/item/Item$Properties;Lnet/rpg_foundation/ranged_weapon/api/RangedConfig;Ljava/util/function/Supplier;)Lnet/minecraft/world/item/Item; (Lnet/minecraft/world/item/Item$Properties;Ljava/lang/Object;Ljava/util/function/Supplier;)Lnet/minecraft/world/item/Item;
+ctoradapt net/spell_engine/rpg_series/item/RangedWeapon$Entry (Lnet/minecraft/resources/Identifier;Lnet/spell_engine/rpg_series/item/Equipment$Tier;Linfo/mudbourn/mmsuproot/shim/item/LegacyRanged$Factory;Lnet/rpg_foundation/ranged_weapon/api/RangedConfig;Ljava/util/function/Supplier;Lnet/spell_engine/rpg_series/item/Equipment$WeaponType;)V (Lnet/minecraft/resources/Identifier;Lnet/spell_engine/rpg_series/item/Equipment$Tier;Lnet/spell_engine/rpg_series/item/RangedWeapon$RangedFactory;Lnet/rpg_foundation/ranged_weapon/api/RangedConfig;Lnet/minecraft/tags/TagKey;Lnet/spell_engine/rpg_series/item/Equipment$WeaponType;)V info/mudbourn/mmsuproot/shim/item/LegacyRanged.entry (Ljava/lang/Object;Ljava/lang/Object;Linfo/mudbourn/mmsuproot/shim/item/LegacyRanged$Factory;Ljava/lang/Object;Ljava/util/function/Supplier;Ljava/lang/Object;)[Ljava/lang/Object;
+ctoradapt net/rpg_foundation/ranged_weapon/api/CustomCrossbow (Lnet/minecraft/world/item/Item$Properties;Lnet/rpg_foundation/ranged_weapon/api/RangedConfig;Ljava/util/function/Supplier;)V (Lnet/minecraft/world/item/Item$Properties;Lnet/rpg_foundation/ranged_weapon/api/RangedConfig;)V info/mudbourn/mmsuproot/shim/item/LegacyRanged.crossbow (Lnet/minecraft/world/item/Item$Properties;Ljava/lang/Object;Ljava/util/function/Supplier;)[Ljava/lang/Object;
