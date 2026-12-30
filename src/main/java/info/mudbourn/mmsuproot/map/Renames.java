@@ -62,10 +62,10 @@ public final class Renames {
 
 	/**
 	 * A class under {@code owner} that declares {@code oldName oldDesc} also gets {@code newName newDesc}, which converts each argument with
-	 * {@code conv} (one entry per old parameter; the new descriptor may lead with parameters the old one never had), calls the old method and runs the
+	 * {@code conv} (one entry per old parameter; the parameters the old descriptor never had sit together at {@code addedAt} in the new one), calls the old method and runs the
 	 * {@code after} helpers. For an override whose parameters changed type, such as a save method that takes a value view in place of an NBT tag.
 	 */
-	public record ArgBridge(String owner, String oldName, String oldDesc, String newName, String newDesc, List<Conv> conv) { }
+	public record ArgBridge(String owner, String oldName, String oldDesc, String newName, String newDesc, List<Conv> conv, int addedAt) { }
 	private final List<ArgBridge> argBridges = new ArrayList<>();
 
 	/**
@@ -246,10 +246,10 @@ public final class Renames {
 				r.implBridges.add(new ImplBridge(p[1], p[2], p[3], p[4], p[5], h[0], h[1]));
 			}
 			case "argbridge" -> {
-				if (p.length != 7) throw new IllegalStateException("Bad argbridge rule: " + line);
+				if (p.length != 7 && p.length != 8) throw new IllegalStateException("Bad argbridge rule: " + line);
 				List<Conv> conv = convs(p[6], line);
 				if (conv.size() != Type.getArgumentTypes(p[3]).length) throw new IllegalStateException("An argbridge wants one conversion per old parameter: " + line);
-				r.argBridges.add(new ArgBridge(p[1], p[2], p[3], p[4], p[5], conv));
+				r.argBridges.add(new ArgBridge(p[1], p[2], p[3], p[4], p[5], conv, p.length == 8 ? Integer.parseInt(p[7]) : 0));
 			}
 			case "defaultimpl" -> {
 				if (p.length != 5) throw new IllegalStateException("Bad defaultimpl rule: " + line);

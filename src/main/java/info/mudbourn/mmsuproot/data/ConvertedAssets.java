@@ -211,8 +211,14 @@ final class ConvertedAssets {
 				String rel = path.substring("models/item/".length(), path.length() - ".json".length());
 				if (served.containsKey(ns + ":items/" + rel + ".json")) return;
 				if (pack.getResource(PackType.CLIENT_RESOURCES, Identifier.fromNamespaceAndPath(ns, "items/" + rel + ".json")) != null) return;
-				served.put(ns + ":items/" + rel + ".json", Legacy1211Data.itemDefinition(ns, rel));
-				count("item definitions made");
+				try (InputStream in = supplier.get()) {
+					Map<String, Object> model = Json.parseObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+					byte[] crossbow = Legacy1211Data.crossbowDefinition(ns, rel, model);
+					served.put(ns + ":items/" + rel + ".json", crossbow == null ? Legacy1211Data.itemDefinition(ns, rel) : crossbow);
+					count(crossbow == null ? "item definitions made" : "crossbow item definitions made");
+				} catch (IOException | RuntimeException e) {
+					report.dataFailures.add(id + ": " + e);
+				}
 			});
 		}
 	}

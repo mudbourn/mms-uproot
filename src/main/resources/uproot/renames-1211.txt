@@ -74,6 +74,10 @@ calldesc net/minecraft/world/level/Level playSound (Lnet/minecraft/world/entity/
 callinst net/minecraft/server/network/ServerGamePacketListenerImpl send (Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketSendListener;)V info/mudbourn/mmsuproot/shim/compat/LegacyServerCalls.send
 callinst net/minecraft/ChatFormatting getSerializedName ()Ljava/lang/String; info/mudbourn/mmsuproot/shim/entity/LegacyEntities.serializedName
 
+# ---- tooltips: an item added its lines to a list; 26.3 hands it a consumer, after the display settings (the added parameter, at 2)
+argbridge net/minecraft/world/item/Item appendHoverText (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V appendHoverText (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/item/component/TooltipDisplay;Ljava/util/function/Consumer;Lnet/minecraft/world/item/TooltipFlag;)V -,-,info/mudbourn/mmsuproot/shim/item/LegacyTooltips.lines,- 2
+calldrop net/minecraft/world/item/Item appendHoverText (Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/Item$TooltipContext;Ljava/util/List;Lnet/minecraft/world/item/TooltipFlag;)V
+
 # ---- registries: a registry reads by get(Identifier) and answers a value; getHolder(Identifier) is get(Identifier) now
 method net/minecraft/core/Registry getHolder get (Lnet/minecraft/resources/Identifier;)Ljava/util/Optional;
 method net/minecraft/core/Registry get getValue (Lnet/minecraft/resources/Identifier;)Ljava/lang/Object;

@@ -495,12 +495,12 @@ final class CallRules extends ClassVisitor {
 
 	/**
 	 * The new method of an {@code argbridge} rule: each argument goes through its conversion, the old method runs, and the {@code after} helpers get the new
-	 * argument and the converted one back. The leading new parameters the old method never had are dropped.
+	 * argument and the converted one back. The new parameters the old method never had are dropped.
 	 */
 	private void emitArgBridge(Renames.ArgBridge b) {
 		Type[] now = Type.getArgumentTypes(b.newDesc());
 		Type[] old = Type.getArgumentTypes(b.oldDesc());
-		int dropped = now.length - old.length;
+		int added = now.length - old.length;
 		Type ret = Type.getReturnType(b.newDesc());
 		boolean after = b.conv().stream().anyMatch(c -> c.after() != null);
 		if (after && ret.getSort() != Type.VOID) throw new IllegalStateException("An argbridge with an after helper returns nothing: " + b);
@@ -517,8 +517,9 @@ final class CallRules extends ClassVisitor {
 		mv.visitVarInsn(Opcodes.ALOAD, 0);
 		int stack = 1;
 		for (int i = 0; i < old.length; i++) {
-			Type n = now[dropped + i];
-			mv.visitVarInsn(n.getOpcode(Opcodes.ILOAD), newSlot[dropped + i]);
+			int at = i < b.addedAt() ? i : i + added;
+			Type n = now[at];
+			mv.visitVarInsn(n.getOpcode(Opcodes.ILOAD), newSlot[at]);
 			Renames.Conv c = b.conv().get(i);
 			converted[i] = -1;
 			if (c.to() != null) {
@@ -539,8 +540,9 @@ final class CallRules extends ClassVisitor {
 		for (int i = 0; i < old.length; i++) {
 			Renames.Conv c = b.conv().get(i);
 			if (c.after() == null) continue;
-			Type n = now[dropped + i];
-			mv.visitVarInsn(n.getOpcode(Opcodes.ILOAD), newSlot[dropped + i]);
+			int at = i < b.addedAt() ? i : i + added;
+			Type n = now[at];
+			mv.visitVarInsn(n.getOpcode(Opcodes.ILOAD), newSlot[at]);
 			mv.visitVarInsn(old[i].getOpcode(Opcodes.ILOAD), converted[i]);
 			mv.visitMethodInsn(Opcodes.INVOKESTATIC, c.after()[0], c.after()[1], "(" + n.getDescriptor() + old[i].getDescriptor() + ")V", false);
 			after2 = Math.max(after2, n.getSize() + old[i].getSize());

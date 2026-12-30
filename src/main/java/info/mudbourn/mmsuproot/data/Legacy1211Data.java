@@ -85,6 +85,27 @@ public final class Legacy1211Data {
 		return Json.write(Map.of("model", plainModel(namespace, modelPath))).getBytes(StandardCharsets.UTF_8);
 	}
 
+	static byte[] crossbowDefinition(String namespace, String modelPath, Map<String, Object> model) {
+		if (!(model.get("overrides") instanceof List<?> overrides)) return null;
+		List<Object> pulls = new ArrayList<>();
+		Object drawn = null;
+		Object arrow = null;
+		Object firework = null;
+		for (Object entry : overrides) {
+			if (!(entry instanceof Map<?, ?> override) || !(override.get("predicate") instanceof Map<?, ?> when)) continue;
+			Map<String, Object> shown = Map.of("type", "minecraft:model", "model", override.get("model"));
+			if (when.containsKey("firework")) firework = shown;
+			else if (when.containsKey("charged")) arrow = shown;
+			else if (when.get("pull") instanceof Number pull) pulls.add(Map.of("threshold", pull, "model", shown));
+			else if (when.containsKey("pulling")) drawn = shown;
+		}
+		if (drawn == null || arrow == null) return null;
+		Map<String, Object> pulling = Map.of("type", "minecraft:range_dispatch", "property", "minecraft:crossbow/pull", "entries", pulls, "fallback", drawn);
+		Map<String, Object> unloaded = Map.of("type", "minecraft:condition", "property", "minecraft:using_item", "on_true", pulling, "on_false", plainModel(namespace, modelPath));
+		List<Object> cases = List.of(Map.of("when", "arrow", "model", arrow), Map.of("when", "rocket", "model", firework == null ? arrow : firework));
+		return Json.write(Map.of("model", Map.of("type", "minecraft:select", "property", "minecraft:charge_type", "cases", cases, "fallback", unloaded))).getBytes(StandardCharsets.UTF_8);
+	}
+
 	/** The name of the transparent texture a material without textures wears; an asset needs a layer, and this one draws nothing. */
 	static final String EMPTY_TEXTURE = "uproot_empty";
 
